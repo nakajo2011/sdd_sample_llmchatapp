@@ -1,36 +1,72 @@
-# 🦙 Simple Llama Chat Application
+# 🦙 Llama Chat Application
 
-FastHTML + HTMX を使用したシンプルなOllamaチャットアプリケーション
+FastHTML + PostgreSQL + Ollama を使用したAIチャットアプリケーション
 
 ## 特徴
 
-- **最小コード**: 単一Pythonファイル（約150行）での実装
-- **JavaScript不要**: HTMXによる宣言的インタラクティビティ
-- **統合開発**: フロントエンドとバックエンドの分離なし
-- **認証不要**: シンプルな構成
-- **リアルタイム**: チャット履歴の自動更新
+- **完全統合**: FastHTML、PostgreSQL、OllamaをDocker Composeで一括管理
+- **リアルAI**: Ollama経由でllama3.2:3bモデルと対話
+- **永続化**: PostgreSQL + Alembicでの設定・履歴管理
+- **簡単起動**: `docker compose up`一発で全システム稼働
+- **Webベース**: ブラウザでアクセス可能なチャットUI
 
-## 必要環境
+## クイックスタート
 
-- Python 3.11+
-- PostgreSQL 12+
-- Ollama サーバー
-- 対応モデル: `llama3.2:3b`, `qwen3:8b`
+```bash
+# リポジトリをクローン
+git clone <repository-url>
+cd rag_sample
 
-## 現在のステータス
+# 全サービスを起動（初回は少し時間がかかります）
+docker compose up
 
-このプロジェクトは現在**計画フェーズ**にあります。
+# ブラウザでアクセス
+# http://localhost:8000 - チャット画面
+# http://localhost:8000/admin - 管理画面
+```
 
-完了済み:
-- ✅ 機能仕様 (`/specs/001-llama-chat-llama/spec.md`)
-- ✅ 実装計画 (`/specs/001-llama-chat-llama/plan.md`)
-- ✅ 技術調査 (`/specs/001-llama-chat-llama/research.md`)
-- ✅ データモデル設計 (`/specs/001-llama-chat-llama/data-model.md`)
-- ✅ API仕様 (`/specs/001-llama-chat-llama/contracts/api-spec.yaml`)
+## システム構成
 
-次のステップ:
-- ⏳ `/tasks` コマンドでタスク生成
-- ⏳ Stage1から段階的実装開始
+- **アプリ**: FastHTML + Python 3.11
+- **データベース**: PostgreSQL 15 + Alembic
+- **AI**: Ollama + llama3.2:3b（自動インストール）
+- **フロントエンド**: TailwindCSS + HTMX（JavaScript不要）
+
+## 使い方
+
+1. **初回セットアップ**: 管理画面（/admin）でOllamaエンドポイント設定
+   - デフォルト: `http://ollama:11434`（Docker環境）
+2. **チャット**: メイン画面（/chat）でAIと対話
+3. **設定変更**: 管理画面で随時エンドポイント変更可能
+
+## 開発状況
+
+**✅ Stage 4 完了: 基本AIチャットアプリ**
+- Ollama API統合（llama3.2:3b固定モデル）
+- PostgreSQL永続化（設定保存・読み込み）
+- 管理画面（エンドポイントURL設定）
+- エラーハンドリング（未設定・接続失敗時）
+- Docker Compose統合（全サービス一括起動）
+
+**実装済み機能:**
+- ✅ Stage 1: Docker開発環境
+- ✅ Stage 2: 静的Webサイト（ナビゲーション）
+- ✅ Stage 3: エコーチャット機能
+- ✅ Stage 4: AI統合（Ollama + PostgreSQL）
+
+**今後の予定:**
+- Stage 5: システムプロンプトカスタマイズ
+- Stage 6: マルチモデル選択
+- Stage 7: HTMXによる永続チャット
+
+## 技術スタック
+
+- **Backend**: FastHTML, SQLAlchemy 2.0, Alembic
+- **Database**: PostgreSQL 15
+- **AI**: Ollama (llama3.2:3b)
+- **Frontend**: TailwindCSS, HTMX
+- **Testing**: pytest (32テストケース通過)
+- **Infrastructure**: Docker Compose
 
 ## ライセンス
 
