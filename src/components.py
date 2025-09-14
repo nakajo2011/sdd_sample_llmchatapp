@@ -29,7 +29,7 @@ def BaseLayout(title, content, active_page="chat"):
         Body(
             Navigation(active_page),
             content,
-            cls="bg-gray-50 min-h-screen"
+            cls="bg-gray-50 h-screen overflow-hidden"
         )
     )
 
@@ -47,10 +47,10 @@ def ChatPageMockup():
                         P("メッセージを入力して会話を始めてください。", cls="text-gray-500 text-sm"),
                         cls="text-center p-8"
                     ),
-                    cls="bg-white rounded-lg shadow-sm border border-gray-200 mx-4 mb-4"
+                    cls="bg-white rounded-lg shadow-sm border border-gray-200 mx-4"
                 ),
                 id="messages",
-                cls="flex-1 overflow-y-auto p-2 space-y-3 min-h-0"
+                cls="flex-1 overflow-y-auto p-2 space-y-3"
             ),
 
             # 入力エリア（Claude風）
@@ -81,11 +81,12 @@ def ChatPageMockup():
                     ),
                     cls="max-w-4xl mx-auto"
                 ),
-                cls="border-t border-gray-200 p-6 bg-white"
+                cls="border-t border-gray-200 p-6 bg-white flex-shrink-0"
             ),
-            cls="flex flex-col h-screen"
+            cls="flex flex-col"
         ),
-        cls="h-screen"
+        cls="flex flex-col",
+        style="height: calc(100vh - 120px);"  # ナビゲーション分を引いた高さ
     )
 
     return BaseLayout("💬 Llama Chat", content, "chat")
