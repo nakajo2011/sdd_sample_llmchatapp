@@ -453,19 +453,20 @@ Tasks will be generated to build the application incrementally, starting with th
 - **S5-FR-003**: Admin page must add model selection dropdown below endpoint URL field, above system prompt field
 - **S5-FR-004**: Model dropdown must have exactly 2 options: "llama3.2:3b" and "qwen3:8b" (no empty option)
 - **S5-FR-005**: Admin page must always save all three fields together: endpoint URL, selected model, and system prompt
-- **S5-FR-006**: Admin page must validate endpoint URL is not empty (model selection cannot be empty due to UI design)
+- **S5-FR-006**: Admin page must validate endpoint URL is not empty and selected_model is not empty (both required fields)
 - **S5-FR-007**: Admin page must display current saved values when loaded from database (model dropdown shows saved selected_model)
 - **S5-FR-008**: Chat must read selected_model from database on every message and use it in Ollama API call (no caching)
 - **S5-FR-009**: If selected_model is NULL, must use default "llama3.2:3b" in API call
 - **S5-FR-010**: Model changes take effect immediately after save (next message uses new model)
 - **S5-FR-011**: Messages still reset on page reload (no persistence yet)
 - **S5-FR-012**: If selected model does not exist on Ollama server, display standard Ollama error message (no special model validation)
+- **S5-FR-013**: If endpoint URL or selected_model is empty during save, show validation error: "Endpoint URL and Model selection are required"
 
 **User Stories (Stage 5)**:
 - As an admin, I can configure endpoint, model selection, and system prompt in same form
 - As an admin, I can see my previously saved endpoint, model, and system prompt loaded from database
-- As an admin, I must provide endpoint URL (cannot save with empty endpoint)
-- As an admin, I cannot leave model selection empty (UI prevents this)
+- As an admin, I must provide endpoint URL and model selection (cannot save with empty required fields)
+- As an admin, I see validation error if I try to save without endpoint URL or model selection
 - As an admin, every save overwrites all three fields together
 - As a user, I can see AI behaves differently with different models
 - As a user, I can compare llama3.2:3b vs qwen3:8b responses
@@ -479,7 +480,8 @@ Tasks will be generated to build the application incrementally, starting with th
 - Model dropdown shows exactly 2 options with no empty/placeholder option
 - Model dropdown shows current saved selected_model as selected option when form loads
 - Admin form shows all three current values loaded from database
-- POST `/admin` validates endpoint URL is not empty before saving
+- POST `/admin` validates both endpoint URL and selected_model are not empty before saving
+- If either endpoint URL or selected_model is empty, returns validation error without saving
 - POST `/admin` always updates all three fields: endpoint_url, selected_model, system_prompt
 - GET `/admin` loads all three values from same database record
 - Ollama API calls use format: {"model": "saved_selected_model", "prompt": "msg", "system": "saved_prompt_or_empty"}
@@ -499,6 +501,8 @@ Tasks will be generated to build the application incrementally, starting with th
 - AI behavior variation tests between llama3.2:3b and qwen3:8b (immediate reflection after save)
 - NULL selected_model handling tests (defaults to "llama3.2:3b")
 - Ollama model availability error handling tests (standard error display)
+- Admin form validation tests (both endpoint URL and selected_model required)
+- Validation error message tests for empty endpoint URL or selected_model
 - Stage 4 error handling regression tests (endpoint required validation)
 - All Stage 3-4 functionality regression tests
 
