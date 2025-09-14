@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - /app/__pycache__
+    environment:
+      - DATABASE_URL=postgresql://llamachat:password123@db:5432/llamachat
+      - OLLAMA_ENDPOINT_URL=http://host.docker.internal:11434
+    depends_on:
+      - db
+    restart: unless-stopped
+    working_dir: /app
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=llamachat
+      - POSTGRES_USER=llamachat
+      - POSTGRES_PASSWORD=password123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
