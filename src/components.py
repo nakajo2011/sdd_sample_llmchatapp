@@ -88,6 +88,7 @@ def ChatPageMockup():
             cls="max-w-5xl mx-auto p-4"
         ),
         cls="flex flex-col"
+    )
 
     return BaseLayout("💬 Llama Chat", content, "chat")
 
@@ -287,5 +288,6 @@ def ChatPageWithMessages(messages):
             cls="max-w-5xl mx-auto p-4"
         ),
         cls="flex flex-col"
+    )
 
     return BaseLayout("💬 Llama Chat", content, "chat")
