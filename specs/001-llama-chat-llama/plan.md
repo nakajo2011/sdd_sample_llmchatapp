@@ -32,7 +32,7 @@ Simple Llama chat application built with FastHTML - a unified Python framework t
 
 ## Technical Context
 **Language/Version**: Python 3.11
-**Primary Dependencies**: FastHTML, SQLAlchemy, httpx, HTMX (embedded)
+**Primary Dependencies**: FastHTML, SQLAlchemy, Alembic, httpx, HTMX (embedded)
 **Storage**: PostgreSQL (specified in requirements)
 **Testing**: pytest with FastHTML test utilities
 **Target Platform**: Linux server (local deployment)
@@ -447,7 +447,9 @@ Tasks will be generated to build the application incrementally, starting with th
 
 **Functional Requirements (Stage 5)**:
 - **S5-FR-001**: All Stage 4 requirements must continue to work (including error handling)
-- **S5-FR-002**: Database migration to add selected_model column to existing ServerSettings table (VARCHAR(255) type, default "llama3.2:3b")
+- **S5-FR-002**: Database migration to add selected_model column to existing ServerSettings table (VARCHAR(255) type, default "llama3.2:3b") using Alembic migration tool
+- **S5-FR-002-A**: Developer must run `alembic upgrade head` command when deploying Stage 5 application
+- **S5-FR-002-B**: Migration must automatically populate existing records with "llama3.2:3b" as default value
 - **S5-FR-003**: Admin page must add model selection dropdown below endpoint URL field, above system prompt field
 - **S5-FR-004**: Model dropdown must have exactly 2 options: "llama3.2:3b" and "qwen3:8b" (no empty option)
 - **S5-FR-005**: Admin page must always save all three fields together: endpoint URL, selected model, and system prompt
@@ -484,8 +486,9 @@ Tasks will be generated to build the application incrementally, starting with th
 - Chat page still shows full-screen error if endpoint not configured (Stage 3 behavior)
 
 **Test Requirements (Stage 5)**:
-- Database migration test (selected_model VARCHAR(255) column addition with default "llama3.2:3b")
-- Migration test for existing records (all existing records have selected_model = "llama3.2:3b" after migration)
+- Alembic migration test (selected_model VARCHAR(255) column addition with default "llama3.2:3b")
+- Migration test for existing records (all existing records have selected_model = "llama3.2:3b" after `alembic upgrade head`)
+- Alembic configuration test (migration files are properly generated)
 - Model dropdown UI tests (exactly 2 options, no empty option)
 - All three fields saving and loading tests together
 - Model selection persistence tests
