@@ -37,9 +37,51 @@ Simple Llama chat application built with FastHTML - a unified Python framework t
 **Testing**: pytest with FastHTML test utilities
 **Target Platform**: Linux server (local deployment)
 **Project Type**: single (FastHTML unifies frontend+backend)
-**Performance Goals**: Display latest 1000 messages (FR-014)
+**Performance Goals**: Display latest 100 messages (updated from 1000)
 **Constraints**: Minimal complexity with proper separation (~195 lines total), simple structure
 **Scale/Scope**: Single-user local deployment
+
+### Database Migration Management (Alembic)
+
+**Migration Strategy**: Manual execution by developers (no auto-migration)
+**Version Control**: Alembic auto-generated revision IDs with descriptive messages
+**Rollback Policy**: Forward-only migrations (no downgrades, mistakes are fixed with new migrations)
+
+#### Development Environment Setup (Stage 3+)
+```bash
+# First-time setup (Stage 3)
+alembic init alembic
+alembic revision --autogenerate -m "Initial migration: ServerSettings table"
+alembic upgrade head
+
+# Subsequent stages
+alembic revision --autogenerate -m "Add system_prompt column to ServerSettings"  # Stage 4
+alembic upgrade head
+
+alembic revision --autogenerate -m "Add selected_model column to ServerSettings"  # Stage 5
+alembic upgrade head
+
+alembic revision --autogenerate -m "Add ChatMessage table"  # Stage 6
+alembic upgrade head
+```
+
+#### Migration File Naming Convention
+- Alembic auto-generates: `{revision_id}_{message_slug}.py`
+- Example: `a3b4c5d6e7f8_add_chatmessage_table.py`
+- Revision IDs ensure uniqueness and ordering
+
+#### Migration Message Format
+- English, verb-first, descriptive
+- Examples:
+  - "Add ChatMessage table"
+  - "Add system_prompt column to ServerSettings"
+  - "Create initial ServerSettings table"
+
+#### Database URL Configuration
+```python
+# alembic.ini or env.py
+sqlalchemy.url = postgresql://user:password@localhost/llamachat
+```
 
 ### FastHTML Architecture Benefits
 
