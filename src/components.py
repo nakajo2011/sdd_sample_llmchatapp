@@ -85,7 +85,7 @@ def ChatPageMockup():
                 cls="flex flex-col bg-white rounded-lg shadow-md",
                 style="height: calc(100vh - 140px);"  # ナビゲーション分を引いた高さ
             ),
-            cls="max-w-5xl mx-auto p-4"
+            cls="w-4/5 mx-auto p-4"
         ),
         cls="flex flex-col"
     )
@@ -285,7 +285,7 @@ def ChatPageWithMessages(messages):
                 cls="flex flex-col bg-white rounded-lg shadow-md",
                 style="height: calc(100vh - 140px);"  # ナビゲーション分を引いた高さ
             ),
-            cls="max-w-5xl mx-auto p-4"
+            cls="w-4/5 mx-auto p-4"
         ),
         cls="flex flex-col"
     )
