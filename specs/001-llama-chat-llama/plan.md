@@ -1,0 +1,782 @@
+# Implementation Plan: Simple Llama Chat Application (FastHTML)
+
+**Branch**: `001-llama-chat-llama` | **Date**: 2025-09-14 | **Spec**: [spec.md](./spec.md)
+**Input**: Feature specification from `/specs/001-llama-chat-llama/spec.md`
+
+## Execution Flow (/plan command scope)
+```
+1. Load feature spec from Input path
+   → ✓ Loaded spec.md successfully
+2. Fill Technical Context (scan for NEEDS CLARIFICATION)
+   → Project Type detected: single (FastHTML unifies frontend+backend)
+   → Structure Decision: Option 1 (Single project with FastHTML)
+3. Evaluate Constitution Check section below
+   → No violations found for simplified FastHTML approach
+   → Update Progress Tracking: Initial Constitution Check
+4. Execute Phase 0 → research.md
+   → FastHTML + HTMX architecture researched
+5. Execute Phase 1 → contracts, data-model.md, quickstart.md, CLAUDE.md
+6. Re-evaluate Constitution Check section
+   → No new violations - single project simplifies architecture
+   → Update Progress Tracking: Post-Design Constitution Check
+7. Plan Phase 2 → Describe task generation approach (DO NOT create tasks.md)
+8. STOP - Ready for /tasks command
+```
+
+**IMPORTANT**: The /plan command STOPS at step 7. Phases 2-4 are executed by other commands:
+- Phase 2: /tasks command creates tasks.md
+- Phase 3-4: Implementation execution (manual or via tools)
+
+## Summary
+Simple Llama chat application built with FastHTML - a unified Python framework that handles both frontend and backend in a single application. Uses PostgreSQL for persistence, communicates with Ollama REST API, supports model selection (llama3.2:3b, qwen3:8b) and system prompt configuration. HTMX provides interactive features without JavaScript. Single-file architecture with separate routes for /admin and /chat functionality.
+
+## Technical Context
+**Language/Version**: Python 3.11
+**Primary Dependencies**: FastHTML, SQLAlchemy, httpx, HTMX (embedded)
+**Storage**: PostgreSQL (specified in requirements)
+**Testing**: pytest with FastHTML test utilities
+**Target Platform**: Linux server (local deployment)
+**Project Type**: single (FastHTML unifies frontend+backend)
+**Performance Goals**: Display latest 1000 messages (FR-014)
+**Constraints**: Minimal complexity with proper separation (~195 lines total), simple structure
+**Scale/Scope**: Single-user local deployment
+
+### FastHTML Architecture Benefits
+
+#### **Unified Development Experience**
+- **Single Language**: Python for both frontend and backend logic
+- **Single File**: Complete application in ~150 lines
+- **No Build Step**: Direct Python-to-HTML generation
+- **No JavaScript**: HTMX handles all interactivity
+
+#### **FastHTML + HTMX Feature Set**
+```python
+# Real-time chat updates without JavaScript
+Div(id="messages", hx_get="/messages", hx_trigger="every 2s")
+
+# Form submission without page reload
+Form(hx_post="/send", hx_target="#messages", hx_swap="beforeend")
+
+# Instant settings updates
+Button("Save", hx_put="/settings", hx_target="#status")
+```
+
+### Comparison with Previous FastAPI Plan
+
+| Aspect | FastAPI Plan | FastHTML Plan |
+|--------|--------------|---------------|
+| **Files** | 8+ files | 1-2 files |
+| **Languages** | Python + HTML + JS | Python only |
+| **Code Lines** | ~350 lines | ~150 lines |
+| **Build Process** | Multiple steps | Single command |
+| **Frontend Complexity** | Alpine.js + Tailwind | HTMX + Python components |
+| **Learning Curve** | Medium | Minimal |
+
+## Constitution Check
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+
+**Simplicity**:
+- Projects: 1 (FastHTML app) ✓ (max 3)
+- Using framework directly? Yes (FastHTML native components) ✓
+- Single data model? Yes (SQLAlchemy models) ✓
+- Avoiding patterns? Yes (no unnecessary abstractions) ✓
+
+**Architecture**:
+- EVERY feature as library? Simplified to single app for minimal code requirement
+- Libraries listed: N/A (monolithic FastHTML app)
+- CLI per library: Web-based admin interface
+- Library docs: README.md planned
+
+**Testing (NON-NEGOTIABLE)**:
+- RED-GREEN-Refactor cycle enforced? Yes ✓
+- Git commits show tests before implementation? Yes ✓
+- Order: Contract→Integration→E2E→Unit strictly followed? Yes ✓
+- Real dependencies used? Yes (PostgreSQL, Ollama) ✓
+- Integration tests for: Routes, DB operations, HTMX interactions ✓
+- FORBIDDEN: Implementation before test ✓
+
+**Observability**:
+- Structured logging included? Yes (Python logging) ✓
+- Frontend logs → backend? Yes (server-side rendering) ✓
+- Error context sufficient? Yes ✓
+
+**Versioning**:
+- Version number assigned? 0.1.0 ✓
+- BUILD increments on every change? Yes ✓
+- Breaking changes handled? N/A (initial version) ✓
+
+## Project Structure
+
+### Documentation (this feature)
+```
+specs/001-llama-chat-llama/
+├── plan.md              # This file (/plan command output)
+├── research.md          # Phase 0 output (/plan command)
+├── data-model.md        # Phase 1 output (/plan command)
+├── quickstart.md        # Phase 1 output (/plan command)
+├── contracts/           # Phase 1 output (/plan command)
+└── tasks.md             # Phase 2 output (/tasks command - NOT created by /plan)
+```
+
+### Source Code (repository root)
+```
+# Single Responsibility Principle based structure
+src/
+├── app.py              # FastHTML app initialization and startup (~25 lines)
+├── routes.py           # Route handlers only (~40 lines)
+├── components.py       # FastHTML UI components (~35 lines)
+├── services.py         # Business logic layer (~30 lines)
+├── models.py           # SQLAlchemy models (~25 lines)
+├── database.py         # Database connection and setup (~20 lines)
+└── ollama_client.py    # Ollama API integration (~20 lines)
+
+tests/
+├── test_routes.py      # Route testing (~30 lines)
+├── test_components.py  # Component rendering tests (~25 lines)
+├── test_services.py    # Business logic tests (~25 lines)
+├── test_integration.py # End-to-end integration tests (~30 lines)
+└── test_units.py       # Unit testing (~15 lines)
+
+requirements.txt        # Dependencies (~6 items)
+README.md              # Setup instructions
+docker-compose.yml     # PostgreSQL setup
+```
+
+**Structure Decision**: Single project with Single Responsibility Principle
+- Each file has one clear purpose and responsibility
+- Total: ~195 lines (still minimal, but properly separated)
+- Easy to test each layer independently
+- Clear separation of concerns
+
+## Phase 0: FastHTML Research & Decisions
+
+### Research Tasks Completed:
+
+1. **FastHTML Framework Evaluation**
+   - Decision: FastHTML with HTMX
+   - Rationale: Minimal code, unified Python development, no JavaScript needed
+   - Alternatives: FastAPI+frontend (more complex), Django (overkill)
+
+2. **Component Architecture Pattern**
+   - Decision: Function-based components
+   - Rationale: Python functions generate HTML naturally
+   - Alternatives: Class-based (more verbose), Templates (separate files)
+
+3. **Database Integration with FastHTML**
+   - Decision: SQLAlchemy with FastHTML database utilities
+   - Rationale: Familiar ORM, async support, FastHTML compatibility
+   - Alternatives: Raw SQL (more code), ORM alternatives (less support)
+
+4. **HTMX Integration Patterns**
+   - Decision: Built-in HTMX attributes for interactivity
+   - Rationale: No JavaScript required, declarative approach
+   - Alternatives: Custom JavaScript (against minimal code goal)
+
+5. **Route Organization**
+   - Decision: Functional routing with decorators
+   - Rationale: FastHTML standard, minimal boilerplate
+   - Alternatives: Class-based views (more verbose)
+
+**Output**: research.md with FastHTML-specific technology decisions
+
+## Phase 1: FastHTML Design & Contracts
+*Prerequisites: research.md complete*
+
+### FastHTML Components to Create:
+
+1. **ChatMessage Component**
+```python
+def ChatMessage(user_msg, ai_msg, timestamp):
+    return Div(
+        P(f"👤 {user_msg}", cls="user-message"),
+        P(f"🤖 {ai_msg}", cls="ai-message"),
+        P(timestamp.strftime("%H:%M"), cls="timestamp"),
+        cls="message-pair border-b py-2"
+    )
+```
+
+2. **AdminForm Component**
+```python
+def AdminForm(settings):
+    return Form(
+        Label("Ollama Endpoint:"),
+        Input(name="endpoint", value=settings.endpoint_url),
+        Label("Model:"),
+        Select(
+            Option("llama3.2:3b", selected=settings.selected_model=="llama3.2:3b"),
+            Option("qwen3:8b", selected=settings.selected_model=="qwen3:8b"),
+            name="model"
+        ),
+        Button("Save", type="submit"),
+        hx_put="/api/settings",
+        hx_target="#status"
+    )
+```
+
+### FastHTML Routes to Implement:
+
+1. **Page Routes**
+   - GET `/` → Redirect to `/chat`
+   - GET `/chat` → Chat interface page
+   - GET `/admin` → Admin interface page
+
+2. **API Routes (HTMX endpoints)**
+   - GET `/api/messages` → HTML fragments for message list (latest 1000 messages)
+   - POST `/api/chat` → HTML fragment for new message
+   - GET `/api/settings` → HTML fragment for settings form
+   - PUT `/api/settings` → HTML fragment for save confirmation
+   - GET `/api/status` → HTML fragment for connection status
+
+### Data Models (Same as before):
+1. **ChatMessage**: id, user_input, ai_response, timestamp
+2. **ServerSettings**: id, endpoint_url, selected_model, system_prompt
+
+### FastHTML Testing Strategy:
+- Route tests using FastHTML test client
+- HTMX interaction tests
+- Database integration tests
+- Component rendering tests
+
+**Output**: data-model.md, /contracts/*, failing tests, quickstart.md, CLAUDE.md
+
+## Phase 2: Incremental Implementation Strategy
+*This section describes what the /tasks command will do - DO NOT execute during /plan*
+
+**Incremental Development Approach**:
+Tasks will be generated to build the application incrementally, starting with the absolute minimum and gradually adding features.
+
+### Stage 1: Static Website (2 hours)
+**Application**: Simple 2-page static website
+
+#### Stage 1 Complete Application Specification
+
+**Functional Requirements (Stage 1)**:
+- **S1-FR-001**: System must serve `/` route that redirects to `/chat`
+- **S1-FR-002**: System must serve `/chat` route with static chat interface mockup
+- **S1-FR-003**: System must serve `/admin` route with static admin interface mockup
+- **S1-FR-004**: Both pages must have navigation links to switch between `/chat` and `/admin`
+- **S1-FR-005**: Chat page must display mockup showing: message input field, send button, message history area
+- **S1-FR-006**: Admin page must display mockup showing: basic admin interface placeholder (no specific fields yet)
+- **S1-FR-007**: All pages must have consistent HTML structure and basic styling
+
+**User Stories (Stage 1)**:
+- As a user, I can visit `/chat` and see a chat interface layout
+- As a user, I can visit `/admin` and see an admin settings layout
+- As a user, I can click navigation links to switch between pages
+- As a user, I can see what the final application interface will look like
+
+**Acceptance Criteria (Stage 1)**:
+- GET `/` returns 302 redirect to `/chat`
+- GET `/chat` returns 200 with HTML containing: input field, send button, messages area, admin link
+- GET `/admin` returns 200 with HTML containing: admin interface placeholder, chat link
+- Navigation links work bidirectionally
+- All pages render without errors in browser
+- HTML is valid and semantic
+
+**Test Requirements (Stage 1)**:
+- Route tests for all three endpoints
+- HTML content validation tests
+- Navigation link functionality tests
+- Response status code tests
+- No database or external API calls
+
+**User Can**: Navigate between two pages and see the intended UI structure
+**Validation**: Functional website that shows what the final app will look like
+
+### Stage 2: Echo Chat App (2 hours)
+**Application**: Simple echo chat (no persistence, no settings)
+
+#### Stage 2 Complete Application Specification
+
+**Functional Requirements (Stage 2)**:
+- **S2-FR-001**: All Stage 1 requirements must continue to work
+- **S2-FR-002**: Chat page must have working form with message input and submit button
+- **S2-FR-003**: Form submission must echo user input back as AI response immediately
+- **S2-FR-004**: Messages must display in chat format: "👤 [user message]" and "🤖 [echoed message]"
+- **S2-FR-005**: Form must clear after submission
+- **S2-FR-006**: Multiple messages must stack in chronological order on same page during session
+- **S2-FR-007**: Page reload/refresh must clear all conversation history (no persistence)
+- **S2-FR-008**: Admin page remains static mockup (no functionality yet)
+
+**User Stories (Stage 2)**:
+- As a user, I can type a message in the chat input field
+- As a user, I can click send button or press enter to submit message
+- As a user, I can see my message displayed as user message
+- As a user, I can see the echoed response displayed as AI message
+- As a user, I can send multiple messages and see conversation flow during same page session
+- As a user, I understand that refreshing the page will start a new conversation
+
+**Acceptance Criteria (Stage 2)**:
+- POST `/chat` accepts form data with 'message' field
+- Response displays both user input and echoed response on same page
+- Messages display with correct user/AI formatting and icons
+- Form clears after successful submission
+- Multiple message exchanges stack visibly on same page
+- Page refresh/reload clears all conversation history (starts fresh)
+- Admin page functionality unchanged from Stage 1
+- All navigation still works
+
+**Test Requirements (Stage 2)**:
+- Form submission tests (POST /chat)
+- Message echo functionality tests
+- Message formatting tests
+- Multiple message conversation tests (same page session)
+- Form clearing after submission tests
+- Page refresh conversation reset tests
+- No persistence verification tests
+- Regression tests for Stage 1 functionality
+
+**User Can**: Type messages and see them echoed back instantly
+**Validation**: Working chat interface that responds to user input
+
+### Stage 3: Basic AI Chat App (2 hours)
+**Application**: Simple AI chat with fixed model
+
+#### Stage 3 Complete Application Specification
+
+**Functional Requirements (Stage 3)**:
+- **S3-FR-001**: All Stage 1 navigation requirements must continue to work
+- **S3-FR-002**: Admin page must have working form to save Ollama endpoint URL
+- **S3-FR-003**: Admin page must display current saved endpoint URL when loaded
+- **S3-FR-004**: Admin settings must persist in PostgreSQL database (ServerSettings table)
+- **S3-FR-005**: Chat page must check if endpoint is configured before displaying chat interface
+- **S3-FR-006**: If no endpoint configured, chat page must show full-screen error: "Please configure Ollama endpoint in admin panel" (no chat form displayed)
+- **S3-FR-007**: If endpoint configured, chat page must display normal chat interface with working form
+- **S3-FR-008**: Chat form submission must connect to Ollama API using standard Ollama REST API format
+- **S3-FR-009**: Ollama API calls must use fixed model "llama3.2:3b" and empty system prompt ""
+- **S3-FR-010**: Chat must display real AI responses instead of echo
+- **S3-FR-011**: If Ollama connection fails, must show error: "Cannot connect to Ollama server"
+- **S3-FR-012**: Messages reset on page reload (no persistence yet)
+
+**User Stories (Stage 3)**:
+- As an admin, I can enter Ollama endpoint URL and save it to database
+- As an admin, I can see my previously saved endpoint URL loaded from database
+- As a user, I see a clear full-screen error message if endpoint not configured
+- As a user, I can access chat interface only when endpoint is configured
+- As a user, I can chat with real AI when endpoint is configured
+- As a user, I get clear error if Ollama server is unreachable
+- As a user, I see AI responses from llama3.2:3b model using standard Ollama API
+
+**Acceptance Criteria (Stage 3)**:
+- Database contains ServerSettings table with endpoint_url column
+- POST `/admin` saves endpoint URL to database and returns success
+- GET `/admin` loads and shows current saved endpoint from database in form
+- GET `/chat` without configured endpoint shows full-screen error (no chat interface)
+- GET `/chat` with configured endpoint shows normal chat interface
+- POST `/chat` calls Ollama API using standard format: POST {endpoint}/api/generate
+- Ollama API request format: {"model": "llama3.2:3b", "prompt": "user_message", "system": ""}
+- Real AI responses display in chat (not echo)
+- Connection failures show appropriate error messages
+- Page reload clears chat history (messages still not persisted)
+
+**Test Requirements (Stage 3)**:
+- Database setup and ServerSettings table creation tests
+- Admin endpoint configuration and database save tests
+- Settings persistence and load tests from database
+- Chat page conditional display tests (error vs normal interface)
+- Full-screen error display tests for unconfigured endpoint
+- Ollama API integration tests with standard API format
+- AI response formatting tests
+- Connection failure error handling tests
+- Regression tests for Stage 1-2 functionality
+
+**User Can**: Configure Ollama endpoint and chat with AI using llama3.2:3b
+**Validation**: Real AI responses with basic endpoint configuration
+
+### Stage 4: System Prompt Chat App (2 hours)
+**Application**: AI chat with customizable behavior
+
+#### Stage 4 Complete Application Specification
+
+**Functional Requirements (Stage 4)**:
+- **S4-FR-001**: All Stage 3 requirements must continue to work (including error handling)
+- **S4-FR-002**: Database migration to add system_prompt column to existing ServerSettings table (TEXT type, NULL default, no character limit)
+- **S4-FR-003**: Admin page must add system prompt text area field below endpoint URL field
+- **S4-FR-004**: Admin page must always save both endpoint URL and system prompt together (overwrite existing record)
+- **S4-FR-005**: Admin page must validate endpoint URL is not empty (required field)
+- **S4-FR-006**: If endpoint URL is empty, show validation error: "Endpoint URL is required"
+- **S4-FR-007**: Admin page must display current saved values when loaded from database
+- **S4-FR-008**: Chat must use saved system prompt when calling Ollama API
+- **S4-FR-009**: If system_prompt is NULL or empty, must use empty string "" in API call (no error)
+- **S4-FR-010**: System prompt changes must affect immediately after save (next message)
+- **S4-FR-011**: Messages still reset on page reload (no persistence yet)
+
+**User Stories (Stage 4)**:
+- As an admin, I can configure both endpoint and system prompt in same form
+- As an admin, I can see my previously saved endpoint and system prompt loaded from database
+- As an admin, I must provide endpoint URL (cannot save with empty endpoint)
+- As an admin, I can leave system prompt empty and it will use default empty string
+- As an admin, every save overwrites both fields even if only one changed
+- As a user, I can see AI behaves differently with different system prompts
+- As a user, I can have AI respond as different characters/roles
+- As a user, I still see full-screen error if endpoint not configured (Stage 3 behavior)
+
+**Acceptance Criteria (Stage 4)**:
+- ServerSettings table has system_prompt column (TEXT type, NULL default, no length limit)
+- Admin form has endpoint URL field (required) and system prompt text area (optional)
+- Admin form shows both current values loaded from database
+- POST `/admin` validates endpoint URL is not empty before saving
+- If endpoint URL empty, returns validation error without saving
+- POST `/admin` always updates both endpoint_url and system_prompt together
+- GET `/admin` loads both values from same database record
+- Ollama API calls use format: {"model": "llama3.2:3b", "prompt": "msg", "system": "saved_prompt_or_empty"}
+- Empty/NULL system prompt results in system: "" in API call (no error)
+- System prompt changes take effect immediately after save
+- Chat page still shows full-screen error if endpoint not configured (Stage 3 behavior)
+
+**Test Requirements (Stage 4)**:
+- Database migration test (system_prompt TEXT column addition with NULL default)
+- Admin form validation tests (endpoint URL required)
+- Error message display test when endpoint URL is empty
+- Combined endpoint + system prompt saving tests (always together)
+- System prompt saving and loading tests with existing endpoint
+- Empty/NULL system prompt handling tests (defaults to "")
+- Very long system prompt test (no character limit)
+- Ollama API call format tests with system prompt
+- AI behavior variation tests with different prompts
+- Stage 3 error handling regression tests (endpoint not configured)
+- All Stage 3 functionality regression tests
+
+**User Can**: Customize AI behavior and personality through system prompts
+**Validation**: System prompt changes affect AI responses and behavior
+
+### Stage 5: Multi-Model Chat App (2 hours)
+**Application**: AI chat with model selection
+
+#### Stage 5 Complete Application Specification
+
+**Functional Requirements (Stage 5)**:
+- **S5-FR-001**: All Stage 4 requirements must continue to work (including error handling)
+- **S5-FR-002**: Database migration to add selected_model column to existing ServerSettings table (VARCHAR type, default "llama3.2:3b")
+- **S5-FR-003**: Admin page must add model selection dropdown below endpoint URL field, above system prompt field
+- **S5-FR-004**: Model dropdown must have exactly 2 options: "llama3.2:3b" and "qwen3:8b" (no empty option)
+- **S5-FR-005**: Admin page must always save all three fields together: endpoint URL, selected model, and system prompt
+- **S5-FR-006**: Admin page must validate endpoint URL is not empty (model selection cannot be empty due to UI design)
+- **S5-FR-007**: Admin page must display current saved values when loaded from database (model dropdown shows saved selected_model)
+- **S5-FR-008**: Chat must use saved selected_model when calling Ollama API instead of fixed "llama3.2:3b"
+- **S5-FR-009**: If selected_model is NULL, must use default "llama3.2:3b" in API call
+- **S5-FR-010**: Model changes must affect immediately after save (next message)
+- **S5-FR-011**: Messages still reset on page reload (no persistence yet)
+
+**User Stories (Stage 5)**:
+- As an admin, I can configure endpoint, model selection, and system prompt in same form
+- As an admin, I can see my previously saved endpoint, model, and system prompt loaded from database
+- As an admin, I must provide endpoint URL (cannot save with empty endpoint)
+- As an admin, I cannot leave model selection empty (UI prevents this)
+- As an admin, every save overwrites all three fields together
+- As a user, I can see AI behaves differently with different models
+- As a user, I can compare llama3.2:3b vs qwen3:8b responses
+- As a user, I still see full-screen error if endpoint not configured (Stage 3 behavior)
+
+**Acceptance Criteria (Stage 5)**:
+- ServerSettings table has selected_model column (VARCHAR type, default "llama3.2:3b")
+- Existing Stage 4 records have selected_model populated with "llama3.2:3b" after migration
+- Admin form has 3 fields in order: endpoint URL (required), model dropdown (required), system prompt (optional)
+- Model dropdown shows exactly 2 options with no empty/placeholder option
+- Model dropdown shows current saved selected_model as selected option when form loads
+- Admin form shows all three current values loaded from database
+- POST `/admin` validates endpoint URL is not empty before saving
+- POST `/admin` always updates all three fields: endpoint_url, selected_model, system_prompt
+- GET `/admin` loads all three values from same database record
+- Ollama API calls use format: {"model": "saved_selected_model", "prompt": "msg", "system": "saved_prompt_or_empty"}
+- NULL selected_model defaults to "llama3.2:3b" in API call
+- Model changes take effect immediately after save
+- Chat page still shows full-screen error if endpoint not configured (Stage 3 behavior)
+
+**Test Requirements (Stage 5)**:
+- Database migration test (selected_model VARCHAR column addition with default "llama3.2:3b")
+- Migration test for existing records (all existing records have selected_model = "llama3.2:3b" after migration)
+- Model dropdown UI tests (exactly 2 options, no empty option)
+- All three fields saving and loading tests together
+- Model selection persistence tests
+- Ollama API call format tests with different selected models
+- AI behavior variation tests between llama3.2:3b and qwen3:8b
+- NULL selected_model handling tests (defaults to "llama3.2:3b")
+- Stage 4 error handling regression tests (endpoint required validation)
+- All Stage 3-4 functionality regression tests
+
+### Stage 6: Persistent Chat App (2-3 hours)
+**Application**: AI chat with conversation history (1000 message limit)
+
+#### Stage 6 Complete Application Specification
+**Key Additions**: PostgreSQL database, ChatMessage model, 1000 message limit (FR-006, FR-014)
+**Critical Change**: Messages now persist across page reloads and app restarts
+**Functional Requirements**: S6-FR-001 to S6-FR-010 (Database persistence, message history display, 1000 message limit)
+**Test Requirements**: Database integration tests, message persistence tests, 1000 message limit tests, chat continuation tests
+**Acceptance Criteria**: Messages survive app restart, chat history displays max 1000 messages, admin page shows message history
+
+### Stage 7: Database Optimization App (2 hours)
+**Application**: Database performance and query optimization
+
+#### Stage 7 Complete Application Specification
+**Key Additions**: Database indexes, query optimization, pagination support
+**Performance Focus**: Fast response times with large datasets (5000+ messages)
+**Test Requirements**: Performance tests with large datasets, query efficiency tests, pagination tests
+**Acceptance Criteria**: App responds in <500ms with 5000+ messages, admin pagination works, optimized database queries
+
+### Stage 8: Production-Ready App (2-3 hours)
+**Application**: Polished production application
+
+#### Stage 8 Complete Application Specification
+**Key Additions**: HTMX integration, Tailwind CSS styling, comprehensive error handling
+**Production Features**: Async forms, auto-refresh chat, professional UI/UX
+**Final Requirements**: All original FR-001 to FR-014 must be satisfied
+**Test Requirements**: End-to-end tests, HTMX functionality tests, UI/UX tests, complete regression tests
+**Acceptance Criteria**: Professional UI, async chat updates, comprehensive error handling, meets all original functional requirements
+
+**Stage Design Principles**:
+- **Complete Applications**: Each stage produces a fully functional standalone app
+- **Clear User Value**: Each stage enables specific user capabilities
+- **Replaceable Components**: Previous stage functionality can be completely replaced
+- **Incremental Complexity**: Each stage adds one major capability
+- **Independent Validation**: Each app can be tested and demonstrated separately
+
+**Benefits of Application-Focused Approach**:
+- **Working Software**: Always have a deployable application
+- **Clear Progress**: Each stage represents a complete feature set
+- **Flexible Development**: Can stop at any stage with working software
+- **Easy Demonstration**: Each stage can be shown to stakeholders
+- **Reduced Risk**: Always have a fallback working version
+
+**Development Flow - Incremental Feature Addition**:
+1. **Static Website** → **Echo Chat** → **Basic AI** → **System Prompt** → **Multi-Model** → **Persistent** → **Performance** → **Production**
+2. Each stage adds ONE key capability to the previous stage
+3. Previous functionality may be replaced (echo → AI, fixed model → selectable model)
+
+**Key Feature Progression**:
+- **Stage 3**: Echo → AI (minimal AI integration)
+- **Stage 4**: Default Behavior → Custom Behavior (system prompt customization)
+- **Stage 5**: Fixed Model → Model Selection (configuration expansion)
+- **Stage 6**: No Persistence → Limited Persistence (data layer with 1000 message limit)
+- **Stage 7**: Basic Queries → Optimized Queries (database performance optimization)
+- **Stage 8**: Basic UX → Production UX (polish and HTMX integration)
+
+**Each Stage Focus**:
+- **Single Feature Addition**: Only one major capability per stage
+- **Working Application**: Each stage is fully functional standalone
+- **Incremental Complexity**: Minimal complexity increase per stage
+- **TDD Implementation**: Every stage follows strict Test-Driven Development
+
+## Test-Driven Development (TDD) Process
+
+### TDD Methodology - RED-GREEN-REFACTOR Cycle
+
+**MANDATORY for every task in every stage:**
+
+#### 1. RED Phase (Write Failing Test)
+- Write test first before any implementation code
+- Test must fail initially (red state)
+- Test describes exact behavior expected
+- Use FastHTML TestClient for route testing
+- Use pytest for unit testing
+
+#### 2. GREEN Phase (Make Test Pass)
+- Write minimal implementation to make test pass
+- Focus only on making the test green
+- No optimization or extra features
+- Implementation can be "ugly" but functional
+
+#### 3. REFACTOR Phase (Improve Code)
+- Clean up implementation code
+- Improve structure, naming, readability
+- All tests must remain green during refactor
+- No behavior changes, only code quality improvements
+
+### TDD Implementation Per Stage Type
+
+#### **Route Testing (FastHTML)**
+```python
+# RED: Write failing test first
+def test_chat_page_displays():
+    client = TestClient(app)
+    response = client.get("/chat")
+    assert response.status_code == 200
+    assert "Chat Interface" in response.text
+
+# GREEN: Implement minimal route
+@rt("/chat")
+def chat_page():
+    return Html(Body(H1("Chat Interface")))
+
+# REFACTOR: Improve structure
+def chat_page():
+    return Page("Chat", ChatInterface())
+```
+
+#### **Database Testing**
+```python
+# RED: Write failing test first
+def test_save_message_to_database():
+    message = save_chat_message("Hello", "Hi there!")
+    assert message.id is not None
+    assert message.user_input == "Hello"
+    assert message.ai_response == "Hi there!"
+
+# GREEN: Implement minimal function
+def save_chat_message(user_input, ai_response):
+    message = ChatMessage(user_input=user_input, ai_response=ai_response)
+    db.session.add(message)
+    db.session.commit()
+    return message
+
+# REFACTOR: Add error handling and validation
+```
+
+#### **Component Testing**
+```python
+# RED: Write failing test first
+def test_chat_message_component():
+    html = ChatMessage("Hello", "Hi!", datetime.now())
+    html_str = str(html)
+    assert "👤 Hello" in html_str
+    assert "🤖 Hi!" in html_str
+
+# GREEN: Implement minimal component
+def ChatMessage(user_msg, ai_msg, timestamp):
+    return Div(
+        P(f"👤 {user_msg}"),
+        P(f"🤖 {ai_msg}")
+    )
+
+# REFACTOR: Add styling and structure
+```
+
+### TDD Task Structure (Every Task)
+
+**Each task MUST follow this exact order:**
+
+1. **Write Test**: Create test that describes expected behavior (MUST fail initially)
+2. **Confirm RED**: Verify test fails for correct reason
+3. **Implement**: Write minimal code to pass the test
+4. **Run All Tests**: Execute complete test suite
+5. **Debug Failures**: If any test fails, investigate and fix
+6. **Achieve GREEN**: All tests must pass before proceeding
+7. **Refactor**: Clean up code while maintaining green state
+8. **Final Validation**: Confirm all tests still pass after refactor
+
+**CRITICAL**: Steps 4-6 may repeat multiple times until all tests pass
+
+### TDD Fundamental Process (MANDATORY)
+
+**STRICT ADHERENCE REQUIRED - NO EXCEPTIONS**
+
+#### Step-by-Step TDD Process (Every Single Task)
+
+1. **Write Test First**
+   - Always write test before any implementation code
+   - Test must describe exact expected behavior from specification
+   - No implementation code exists yet
+
+2. **Confirm Test Fails**
+   - Run the new test and confirm it fails (RED state)
+   - If test passes immediately, the test is invalid - rewrite it
+   - Failure reason should be "implementation not found" or "expected behavior missing"
+
+3. **Implement to Specification**
+   - Write minimal code to make the new test pass
+   - Follow specification requirements exactly
+   - Focus only on making the test green
+
+4. **Run ALL Tests**
+   - Execute complete test suite (new test + all existing tests)
+   - Every single test must pass (GREEN state for all)
+   - No red tests allowed
+
+5. **Investigate Test Failures**
+   - If ANY test fails, immediately investigate root cause
+   - Determine if issue is in:
+     - **Test code** (incorrect test expectations)
+     - **Implementation** (incorrect logic or bugs)
+     - **Specification understanding** (misinterpretation)
+
+6. **Fix All Issues**
+   - Correct test code if test expectations were wrong
+   - Fix implementation if logic errors exist
+   - Clarify specification if requirements were misunderstood
+   - Repeat until ALL tests pass
+
+7. **Gate: 100% Test Success**
+   - **BLOCKING REQUIREMENT**: All tests must pass before next task
+   - No exceptions, no "temporary failures"
+   - No proceeding to next task with failing tests
+
+### TDD Enforcement Rules
+
+- **NO implementation before tests** - 違反時は作業やり直し
+- **Tests must fail first** - Red state confirmation required
+- **Complete test suite must pass** - 100% pass rate before next task
+- **One test at a time** - Focus on single behavior
+- **Minimal implementation** - Just enough to pass
+- **Investigation required for failures** - Root cause analysis mandatory
+- **Real dependencies** - Use actual PostgreSQL and test Ollama connection
+
+### Task Progression Rules
+
+**TASK COMPLETION CRITERIA**:
+```bash
+# This command must return success (exit code 0) before next task:
+pytest -v
+# Expected output: "=== X passed, 0 failed in Y.YYs ==="
+```
+
+**INVALID PROGRESSION**:
+- ❌ "Tests will be fixed later"
+- ❌ "Implementation works, test needs adjustment"
+- ❌ "Skip failing test for now"
+- ❌ "Move to next task with known failures"
+
+**VALID PROGRESSION**:
+- ✅ All tests pass (green)
+- ✅ New functionality works as specified
+- ✅ No regression in existing features
+- ✅ Implementation meets specification exactly
+
+### Stage-Specific TDD Patterns
+
+- **Stage 1-2**: Route and component tests
+- **Stage 3**: API integration tests with Ollama
+- **Stage 4-5**: Configuration and settings tests
+- **Stage 6**: Database persistence tests
+- **Stage 7**: Performance and query tests
+- **Stage 8**: End-to-end user experience tests
+
+**Estimated Output**: 18-24 numbered, ordered TDD-driven tasks in tasks.md organized by 8 application stages
+
+**IMPORTANT**: This phase is executed by the /tasks command, NOT by /plan
+
+## Phase 3+: Future Implementation
+*These phases are beyond the scope of the /plan command*
+
+**Phase 3**: Task execution (/tasks command creates tasks.md)
+**Phase 4**: Implementation (execute tasks.md following constitutional principles)
+**Phase 5**: Validation (run tests, execute quickstart.md, performance validation)
+
+## Complexity Tracking
+*No violations - FastHTML approach significantly simplifies architecture*
+
+**Simplifications Achieved with FastHTML + Incremental Approach**:
+- Eliminated frontend/backend separation complexity
+- Removed JavaScript dependency
+- Unified routing and component system
+- Each development stage produces working software
+- Minimal risk through incremental validation
+
+## Progress Tracking
+*This checklist is updated during execution flow*
+
+**Phase Status**:
+- [x] Phase 0: Research complete (/plan command)
+- [x] Phase 1: Design complete (/plan command)
+- [x] Phase 2: Task planning complete (/plan command - describe approach only)
+- [ ] Phase 3: Tasks generated (/tasks command)
+- [ ] Phase 4: Implementation complete
+- [ ] Phase 5: Validation passed
+
+**Gate Status**:
+- [x] Initial Constitution Check: PASS
+- [x] Post-Design Constitution Check: PASS
+- [x] All NEEDS CLARIFICATION resolved
+- [x] Complexity deviations documented (none)
+
+---
+*Based on Constitution v2.1.1 - See `/memory/constitution.md`*

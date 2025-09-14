@@ -1,0 +1,258 @@
+openapi: 3.0.0
+info:
+  title: Simple Llama Chat API
+  version: 0.1.0
+  description: API for managing Ollama chat application with admin and chat functionality
+
+servers:
+  - url: http://localhost:8000
+    description: Development server
+
+paths:
+  # Admin endpoints
+  /api/settings:
+    get:
+      summary: Get current server settings
+      tags: [Admin]
+      responses:
+        200:
+          description: Current settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerSettings'
+        500:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      summary: Update server settings
+      tags: [Admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServerSettingsUpdate'
+      responses:
+        200:
+          description: Settings updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerSettings'
+        400:
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        500:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/messages:
+    get:
+      summary: Get all chat messages (admin view)
+      tags: [Admin]
+      responses:
+        200:
+          description: All chat messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatMessage'
+        500:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Chat endpoints
+  /api/messages/recent:
+    get:
+      summary: Get recent chat messages (latest 1000)
+      tags: [Chat]
+      responses:
+        200:
+          description: Recent chat messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatMessage'
+                maxItems: 1000
+        500:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/chat:
+    post:
+      summary: Send message to AI and get response
+      tags: [Chat]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        200:
+          description: AI response received and saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        400:
+          description: Invalid message or Ollama not configured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        500:
+          description: Server or Ollama error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/status:
+    get:
+      summary: Check Ollama server connection
+      tags: [Chat]
+      responses:
+        200:
+          description: Connection status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+components:
+  schemas:
+    ServerSettings:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        endpoint_url:
+          type: string
+          format: uri
+          example: "http://localhost:11434"
+        selected_model:
+          type: string
+          enum: ["llama3.2:3b", "qwen3:8b"]
+          example: "llama3.2:3b"
+        system_prompt:
+          type: string
+          nullable: true
+          example: "You are a helpful AI assistant."
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-09-14T10:30:00Z"
+
+    ServerSettingsUpdate:
+      type: object
+      required:
+        - endpoint_url
+        - selected_model
+      properties:
+        endpoint_url:
+          type: string
+          format: uri
+          example: "http://localhost:11434"
+        selected_model:
+          type: string
+          enum: ["llama3.2:3b", "qwen3:8b"]
+          example: "llama3.2:3b"
+        system_prompt:
+          type: string
+          nullable: true
+          example: "You are a helpful AI assistant."
+          maxLength: 10000
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        user_input:
+          type: string
+          example: "What is Python?"
+        ai_response:
+          type: string
+          example: "Python is a programming language..."
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-09-14T10:30:00Z"
+
+    ChatRequest:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: "Hello, how are you?"
+          minLength: 1
+          maxLength: 10000
+
+    ChatResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+          description: Message ID of saved conversation
+        user_input:
+          type: string
+          example: "Hello, how are you?"
+        ai_response:
+          type: string
+          example: "I'm doing well, thank you!"
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-09-14T10:30:00Z"
+
+    StatusResponse:
+      type: object
+      properties:
+        ollama_connected:
+          type: boolean
+          example: true
+        endpoint_url:
+          type: string
+          example: "http://localhost:11434"
+        configured:
+          type: boolean
+          example: true
+          description: Whether settings have been configured
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Invalid model selection"
+        detail:
+          type: string
+          nullable: true
+          example: "Model must be one of: llama3.2:3b, qwen3:8b"
