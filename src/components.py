@@ -135,6 +135,78 @@ def AdminPageMockup():
 
     return BaseLayout("⚙️ 管理画面 - Llama Chat", content, "admin")
 
+def AdminPageWithForm(current_endpoint_url="", success_message="", error_message=""):
+    """データベース統合された管理画面"""
+    content = Div(
+        Div(
+            H1("⚙️ 管理画面", cls="text-3xl font-bold text-gray-800 mb-8"),
+
+            Div(
+                # メッセージ表示
+                *([Div(
+                    P(success_message, cls="text-green-700 font-medium"),
+                    cls="bg-green-50 border border-green-200 rounded-lg p-4 mb-6"
+                )] if success_message else []),
+
+                *([Div(
+                    P(error_message, cls="text-red-700 font-medium"),
+                    cls="bg-red-50 border border-red-200 rounded-lg p-4 mb-6"
+                )] if error_message else []),
+
+                # Ollama設定フォーム
+                Div(
+                    H2("🔗 Ollamaエンドポイント設定", cls="text-xl font-semibold text-gray-700 mb-4"),
+                    Form(
+                        Div(
+                            Label("エンドポイントURL:", cls="block text-sm font-medium text-gray-700 mb-2"),
+                            Input(
+                                type="url",
+                                name="endpoint_url",
+                                value=current_endpoint_url if current_endpoint_url else "",
+                                placeholder="http://localhost:11434",
+                                cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+                                required=False
+                            ),
+                            cls="mb-4"
+                        ),
+                        Div(
+                            Button(
+                                "設定を保存",
+                                type="submit",
+                                cls="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-sm"
+                            ),
+                            cls="flex justify-start"
+                        ),
+                        method="post",
+                        action="/admin",
+                        cls="space-y-4"
+                    ),
+                    cls="bg-white border border-gray-200 rounded-lg p-6 shadow-sm"
+                ),
+
+                # 現在の設定表示
+                Div(
+                    H3("📋 現在の設定", cls="text-lg font-medium text-gray-700 mb-3"),
+                    Div(
+                        P("エンドポイントURL:", cls="text-sm font-medium text-gray-600"),
+                        P(
+                            current_endpoint_url if current_endpoint_url else "未設定",
+                            cls="text-gray-900 font-mono bg-gray-50 p-2 rounded border"
+                        ),
+                        cls="space-y-2"
+                    ),
+                    cls="bg-gray-50 border border-gray-200 rounded-lg p-4 mt-6"
+                ),
+
+                cls="max-w-4xl mx-auto"
+            ),
+            cls="p-8"
+        ),
+        cls="min-h-screen"
+    )
+
+    return BaseLayout("⚙️ 管理画面 - Llama Chat", content, "admin")
+
 def ChatMessage(message):
     """個別のチャットメッセージコンポーネント"""
     if message["type"] == "user":

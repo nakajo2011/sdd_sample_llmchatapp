@@ -39,7 +39,52 @@ def setup_routes(rt):
             return ChatPageWithMessages(messages)
 
     @rt("/admin")
-    def get():
-        """管理画面 - プレースホルダー"""
-        from src.components import AdminPageMockup
-        return AdminPageMockup()
+    def admin_page(request: Request, endpoint_url: str = ""):
+        """管理画面 - GET/POSTの両方を処理"""
+        from src.components import AdminPageWithForm
+        from src.database import get_db_session
+        from src.models import ServerSettings
+
+        if request.method == "POST":
+            # フォーム送信処理
+            endpoint_url = endpoint_url.strip() if endpoint_url else ""
+
+            session = get_db_session()
+            try:
+                # 既存の設定があるかチェック
+                existing_settings = session.query(ServerSettings).first()
+
+                if existing_settings:
+                    # 更新
+                    existing_settings.endpoint_url = endpoint_url if endpoint_url else None
+                    session.commit()
+                else:
+                    # 新規作成
+                    if endpoint_url:  # 空の場合は作成しない
+                        new_settings = ServerSettings(endpoint_url=endpoint_url)
+                        session.add(new_settings)
+                        session.commit()
+
+                # 成功メッセージ付きで管理画面を返す
+                current_settings = session.query(ServerSettings).first()
+                current_url = current_settings.endpoint_url if current_settings else ""
+                return AdminPageWithForm(current_url, success_message="設定を保存しました")
+
+            except Exception as e:
+                session.rollback()
+                # エラーメッセージ付きで管理画面を返す
+                return AdminPageWithForm(endpoint_url, error_message=f"保存エラー: {str(e)}")
+            finally:
+                session.close()
+
+        else:
+            # GET処理 - 現在の設定を取得して表示
+            session = get_db_session()
+            try:
+                current_settings = session.query(ServerSettings).first()
+                current_url = current_settings.endpoint_url if current_settings else ""
+                return AdminPageWithForm(current_url)
+            except Exception as e:
+                return AdminPageWithForm("", error_message=f"設定読み込みエラー: {str(e)}")
+            finally:
+                session.close()
