@@ -1,8 +1,9 @@
 """SQLAlchemyモデル定義"""
 
-from sqlalchemy import Column, Integer, String, DateTime, Text
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import Integer, Text, DateTime
+from sqlalchemy.orm import declarative_base, Mapped, mapped_column
 from datetime import datetime
+from typing import Optional
 
 Base = declarative_base()
 
@@ -10,7 +11,7 @@ class ServerSettings(Base):
     """サーバー設定テーブル"""
     __tablename__ = "server_settings"
 
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    endpoint_url = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    endpoint_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
