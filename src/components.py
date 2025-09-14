@@ -29,7 +29,7 @@ def BaseLayout(title, content, active_page="chat"):
         Body(
             Navigation(active_page),
             content,
-            cls="bg-gray-50 h-screen overflow-hidden"
+            cls="bg-gray-50 min-h-screen"
         )
     )
 
