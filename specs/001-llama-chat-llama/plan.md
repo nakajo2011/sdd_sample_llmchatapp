@@ -32,7 +32,7 @@ Simple Llama chat application built with FastHTML - a unified Python framework t
 
 ## Technical Context
 **Language/Version**: Python 3.11
-**Primary Dependencies**: FastHTML, SQLAlchemy, httpx, HTMX (embedded), Tailwind CSS (CDN), Alembic (from Stage 3)
+**Primary Dependencies**: FastHTML, SQLAlchemy, httpx, HTMX (embedded), Tailwind CSS (CDN), Alembic (from Stage 4)
 **Storage**: PostgreSQL (specified in requirements)
 **Testing**: pytest with FastHTML test utilities
 **Target Platform**: Linux server (local deployment)
@@ -47,21 +47,21 @@ Simple Llama chat application built with FastHTML - a unified Python framework t
 **Version Control**: Alembic auto-generated revision IDs with descriptive messages
 **Rollback Policy**: Forward-only migrations (no downgrades, mistakes are fixed with new migrations)
 
-#### Development Environment Setup (Stage 3+)
+#### Development Environment Setup (Stage 4+)
 ```bash
-# First-time setup (Stage 3)
+# First-time setup (Stage 4)
 alembic init alembic
 alembic revision --autogenerate -m "Initial migration: ServerSettings table"
 alembic upgrade head
 
 # Subsequent stages
-alembic revision --autogenerate -m "Add system_prompt column to ServerSettings"  # Stage 4
+alembic revision --autogenerate -m "Add system_prompt column to ServerSettings"  # Stage 5
 alembic upgrade head
 
-alembic revision --autogenerate -m "Add selected_model column to ServerSettings"  # Stage 5
+alembic revision --autogenerate -m "Add selected_model column to ServerSettings"  # Stage 6
 alembic upgrade head
 
-alembic revision --autogenerate -m "Add ChatMessage table"  # Stage 6
+alembic revision --autogenerate -m "Add ChatMessage table"  # Stage 7
 alembic upgrade head
 ```
 
@@ -287,19 +287,54 @@ def AdminForm(settings):
 **Incremental Development Approach**:
 Tasks will be generated to build the application incrementally, starting with the absolute minimum and gradually adding features.
 
-### Stage 1: Static Website (2 hours)
-**Application**: Simple 2-page static website
+### Stage 1: Docker Development Environment (1 hour)
+**Application**: Docker Compose + FastHTML + Tailwind CSS environment setup
 
 #### Stage 1 Complete Application Specification
 
 **Functional Requirements (Stage 1)**:
-- **S1-FR-001**: System must serve `/` route that redirects to `/chat`
-- **S1-FR-002**: System must serve `/chat` route with static chat interface mockup
-- **S1-FR-003**: System must serve `/admin` route with static admin interface mockup
-- **S1-FR-004**: Both pages must have navigation links to switch between `/chat` and `/admin`
-- **S1-FR-005**: Chat page must display mockup showing: message input field, send button, message history area
-- **S1-FR-006**: Admin page must display mockup showing: basic admin interface placeholder (no specific fields yet)
-- **S1-FR-007**: All pages must have consistent HTML structure with Tailwind CSS classes
+- **S1-FR-001**: Docker Compose configuration with Python 3.11 container for FastHTML app
+- **S1-FR-002**: PostgreSQL service container with persistent volume
+- **S1-FR-003**: Environment variables configuration for database connection
+- **S1-FR-004**: FastHTML application serving on port 8000 (mapped to host)
+- **S1-FR-005**: Tailwind CSS via CDN included in base HTML template
+- **S1-FR-006**: Hello World page at `/` route displaying "🦙 Llama Chat - Development Environment Ready"
+- **S1-FR-007**: Hot reload enabled for development (volume mount for source code)
+
+**User Stories (Stage 1)**:
+- As a developer, I can run `docker compose up` to start the entire development environment
+- As a developer, I can access http://localhost:8000 and see the Hello World page
+- As a developer, I can modify code and see changes without rebuilding containers
+- As a developer, I have PostgreSQL ready for future database operations
+
+**Acceptance Criteria (Stage 1)**:
+- `docker compose up` starts both app and database containers
+- GET `/` returns 200 with styled Hello World page (Tailwind CSS working)
+- PostgreSQL is accessible from app container
+- Source code changes reflect immediately (hot reload)
+- Containers restart automatically on failure
+- Docker volumes persist database data
+
+**Test Requirements (Stage 1)**:
+- No tests required (environment setup only)
+- Manual verification: `docker compose up` and browser check
+
+**User Can**: Start complete development environment with single command
+**Validation**: Browser shows styled Hello World page at localhost:8000
+
+### Stage 2: Static Website (2 hours)
+**Application**: Simple 2-page static website
+
+#### Stage 3 Complete Application Specification
+
+**Functional Requirements (Stage 2)**:
+- **S2-FR-001**: System must serve `/` route that redirects to `/chat`
+- **S2-FR-002**: System must serve `/chat` route with static chat interface mockup
+- **S2-FR-003**: System must serve `/admin` route with static admin interface mockup
+- **S2-FR-004**: Both pages must have navigation links to switch between `/chat` and `/admin`
+- **S2-FR-005**: Chat page must display mockup showing: message input field, send button, message history area
+- **S2-FR-006**: Admin page must display mockup showing: basic admin interface placeholder (no specific fields yet)
+- **S2-FR-007**: All pages must have consistent HTML structure with Tailwind CSS classes
 
 **User Stories (Stage 1)**:
 - As a user, I can visit `/chat` and see a chat interface layout
@@ -325,10 +360,10 @@ Tasks will be generated to build the application incrementally, starting with th
 **User Can**: Navigate between two pages and see the intended UI structure
 **Validation**: Functional website that shows what the final app will look like
 
-### Stage 2: Echo Chat App (2 hours)
+### Stage 3: Echo Chat App (2 hours)
 **Application**: Simple echo chat (no persistence, no settings)
 
-#### Stage 2 Complete Application Specification
+#### Stage 3 Complete Application Specification
 
 **Functional Requirements (Stage 2)**:
 - **S2-FR-001**: All Stage 1 requirements must continue to work
@@ -371,7 +406,7 @@ Tasks will be generated to build the application incrementally, starting with th
 **User Can**: Type messages and see them echoed back instantly
 **Validation**: Working chat interface that responds to user input
 
-### Stage 3: Basic AI Chat App (2 hours)
+### Stage 4: Basic AI Chat App (2 hours)
 **Application**: Simple AI chat with fixed model
 
 #### Stage 3 Complete Application Specification
@@ -426,7 +461,7 @@ Tasks will be generated to build the application incrementally, starting with th
 **User Can**: Configure Ollama endpoint and chat with AI using llama3.2:3b
 **Validation**: Real AI responses with basic endpoint configuration
 
-### Stage 4: System Prompt Chat App (2 hours)
+### Stage 5: System Prompt Chat App (2 hours)
 **Application**: AI chat with customizable behavior
 
 #### Stage 4 Complete Application Specification
@@ -483,7 +518,7 @@ Tasks will be generated to build the application incrementally, starting with th
 **User Can**: Customize AI behavior and personality through system prompts
 **Validation**: System prompt changes affect AI responses and behavior
 
-### Stage 5: Multi-Model Chat App (2 hours)
+### Stage 6: Multi-Model Chat App (2 hours)
 **Application**: AI chat with model selection
 
 #### Stage 5 Complete Application Specification
@@ -549,7 +584,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - Stage 4 error handling regression tests (endpoint required validation)
 - All Stage 3-4 functionality regression tests
 
-### Stage 6: Persistent Chat App (2-3 hours)
+### Stage 7: Persistent Chat App (2-3 hours)
 **Application**: AI chat with conversation history and HTMX interactivity
 
 #### Stage 6 Complete Application Specification
@@ -599,9 +634,9 @@ Tasks will be generated to build the application incrementally, starting with th
 **User Can**: Chat with persistent history, seamless admin configuration, graceful error handling
 **Validation**: Conversations persist indefinitely with excellent user experience
 
-## PoC Completion - Stage 6 Final
+## PoC Completion - Stage 7 Final
 
-**Stage 6 represents the complete PoC (Proof of Concept)**:
+**Stage 7 represents the complete PoC (Proof of Concept)**:
 - All core functionality working (chat, settings, history)
 - Database persistence with proper migration management
 - HTMX interactivity for enhanced user experience
@@ -630,17 +665,18 @@ Tasks will be generated to build the application incrementally, starting with th
 - **Reduced Risk**: Always have a fallback working version
 
 **Development Flow - PoC Feature Addition**:
-1. **Static Website** → **Echo Chat** → **Basic AI** → **System Prompt** → **Multi-Model** → **Persistent PoC Complete**
+1. **Docker Env** → **Static Website** → **Echo Chat** → **Basic AI** → **System Prompt** → **Multi-Model** → **Persistent PoC Complete**
 2. Each stage adds ONE key capability to the previous stage
 3. Previous functionality may be replaced (echo → AI, fixed model → selectable model)
 
 **Key Feature Progression**:
-- **Stage 1**: Static mockups (UI structure)
-- **Stage 2**: Echo functionality (form handling)
-- **Stage 3**: AI integration (Ollama API)
-- **Stage 4**: Custom behavior (system prompts)
-- **Stage 5**: Model flexibility (model selection)
-- **Stage 6**: Data persistence (complete PoC with history)
+- **Stage 1**: Docker environment (development setup)
+- **Stage 2**: Static mockups (UI structure)
+- **Stage 3**: Echo functionality (form handling)
+- **Stage 4**: AI integration (Ollama API, Alembic init)
+- **Stage 5**: Custom behavior (system prompts)
+- **Stage 6**: Model flexibility (model selection)
+- **Stage 7**: Data persistence (complete PoC with history)
 
 **Each Stage Focus**:
 - **Single Feature Addition**: Only one major capability per stage
