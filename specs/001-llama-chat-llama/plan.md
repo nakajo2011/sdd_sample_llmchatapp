@@ -557,24 +557,21 @@ Tasks will be generated to build the application incrementally, starting with th
 **User Can**: Chat with persistent history, seamless admin configuration, graceful error handling
 **Validation**: Conversations persist indefinitely with excellent user experience
 
-### Stage 7: Database Optimization App (2 hours)
-**Application**: Database performance and query optimization
+## PoC Completion - Stage 6 Final
 
-#### Stage 7 Complete Application Specification
-**Key Additions**: Database indexes, query optimization, pagination support
-**Performance Focus**: Fast response times with large datasets (5000+ messages)
-**Test Requirements**: Performance tests with large datasets, query efficiency tests, pagination tests
-**Acceptance Criteria**: App responds in <500ms with 5000+ messages, admin pagination works, optimized database queries
+**Stage 6 represents the complete PoC (Proof of Concept)**:
+- All core functionality working (chat, settings, history)
+- Database persistence with proper migration management
+- HTMX interactivity for enhanced user experience
+- Comprehensive feature set meeting all original requirements (FR-001 to FR-014)
 
-### Stage 8: Production-Ready App (2-3 hours)
-**Application**: Polished production application
-
-#### Stage 8 Complete Application Specification
-**Key Additions**: Comprehensive error handling, performance optimization, production deployment
-**Production Features**: Enhanced error messages, performance monitoring, deployment configuration
-**Final Requirements**: All original FR-001 to FR-014 must be satisfied
-**Test Requirements**: End-to-end tests, performance tests, complete regression tests
-**Acceptance Criteria**: Production-ready deployment, comprehensive error handling, meets all original functional requirements
+**PoC Success Criteria Met**:
+- ✅ FastHTML + Ollama + PostgreSQL integration proven
+- ✅ Model selection and system prompt configuration working
+- ✅ Message persistence and history management implemented
+- ✅ Admin interface with auto-save and pagination functional
+- ✅ Error handling for common failure scenarios
+- ✅ Interactive chat experience with loading indicators
 
 **Stage Design Principles**:
 - **Complete Applications**: Each stage produces a fully functional standalone app
@@ -590,18 +587,18 @@ Tasks will be generated to build the application incrementally, starting with th
 - **Easy Demonstration**: Each stage can be shown to stakeholders
 - **Reduced Risk**: Always have a fallback working version
 
-**Development Flow - Incremental Feature Addition**:
-1. **Static Website** → **Echo Chat** → **Basic AI** → **System Prompt** → **Multi-Model** → **Persistent** → **Performance** → **Production**
+**Development Flow - PoC Feature Addition**:
+1. **Static Website** → **Echo Chat** → **Basic AI** → **System Prompt** → **Multi-Model** → **Persistent PoC Complete**
 2. Each stage adds ONE key capability to the previous stage
 3. Previous functionality may be replaced (echo → AI, fixed model → selectable model)
 
 **Key Feature Progression**:
-- **Stage 3**: Echo → AI (minimal AI integration)
-- **Stage 4**: Default Behavior → Custom Behavior (system prompt customization)
-- **Stage 5**: Fixed Model → Model Selection (configuration expansion)
-- **Stage 6**: No Persistence → Limited Persistence (data layer with 1000 message limit)
-- **Stage 7**: Basic Queries → Optimized Queries (database performance optimization)
-- **Stage 8**: Development → Production (deployment readiness and comprehensive error handling)
+- **Stage 1**: Static mockups (UI structure)
+- **Stage 2**: Echo functionality (form handling)
+- **Stage 3**: AI integration (Ollama API)
+- **Stage 4**: Custom behavior (system prompts)
+- **Stage 5**: Model flexibility (model selection)
+- **Stage 6**: Data persistence (complete PoC with history)
 
 **Each Stage Focus**:
 - **Single Feature Addition**: Only one major capability per stage
