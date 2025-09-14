@@ -459,6 +459,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - **S5-FR-009**: If selected_model is NULL, must use default "llama3.2:3b" in API call
 - **S5-FR-010**: Model changes take effect immediately after save (next message uses new model)
 - **S5-FR-011**: Messages still reset on page reload (no persistence yet)
+- **S5-FR-012**: If selected model does not exist on Ollama server, display standard Ollama error message (no special model validation)
 
 **User Stories (Stage 5)**:
 - As an admin, I can configure endpoint, model selection, and system prompt in same form
@@ -469,6 +470,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - As a user, I can see AI behaves differently with different models
 - As a user, I can compare llama3.2:3b vs qwen3:8b responses
 - As a user, I still see full-screen error if endpoint not configured (Stage 3 behavior)
+- As a user, I see standard error message if selected model is not available on Ollama server
 
 **Acceptance Criteria (Stage 5)**:
 - ServerSettings table has selected_model column (VARCHAR(255) type, default "llama3.2:3b")
@@ -484,6 +486,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - NULL selected_model defaults to "llama3.2:3b" in API call
 - Model changes take effect immediately after save (chat reads latest settings from DB)
 - Chat page still shows full-screen error if endpoint not configured (Stage 3 behavior)
+- Ollama API errors (including model not found) display as standard error messages without special handling
 
 **Test Requirements (Stage 5)**:
 - Alembic migration test (selected_model VARCHAR(255) column addition with default "llama3.2:3b")
@@ -495,6 +498,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - Ollama API call format tests with different selected models
 - AI behavior variation tests between llama3.2:3b and qwen3:8b (immediate reflection after save)
 - NULL selected_model handling tests (defaults to "llama3.2:3b")
+- Ollama model availability error handling tests (standard error display)
 - Stage 4 error handling regression tests (endpoint required validation)
 - All Stage 3-4 functionality regression tests
 
