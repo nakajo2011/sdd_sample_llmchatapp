@@ -457,7 +457,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - **S5-FR-007**: Admin page must display current saved values when loaded from database (model dropdown shows saved selected_model)
 - **S5-FR-008**: Chat must use saved selected_model when calling Ollama API instead of fixed "llama3.2:3b"
 - **S5-FR-009**: If selected_model is NULL, must use default "llama3.2:3b" in API call
-- **S5-FR-010**: Model changes must affect immediately after save (next message)
+- **S5-FR-010**: Model changes take effect after page reload (no immediate reflection required)
 - **S5-FR-011**: Messages still reset on page reload (no persistence yet)
 
 **User Stories (Stage 5)**:
@@ -482,7 +482,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - GET `/admin` loads all three values from same database record
 - Ollama API calls use format: {"model": "saved_selected_model", "prompt": "msg", "system": "saved_prompt_or_empty"}
 - NULL selected_model defaults to "llama3.2:3b" in API call
-- Model changes take effect immediately after save
+- Model changes take effect after page reload (no immediate change detection)
 - Chat page still shows full-screen error if endpoint not configured (Stage 3 behavior)
 
 **Test Requirements (Stage 5)**:
@@ -493,7 +493,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - All three fields saving and loading tests together
 - Model selection persistence tests
 - Ollama API call format tests with different selected models
-- AI behavior variation tests between llama3.2:3b and qwen3:8b
+- AI behavior variation tests between llama3.2:3b and qwen3:8b (after page reload)
 - NULL selected_model handling tests (defaults to "llama3.2:3b")
 - Stage 4 error handling regression tests (endpoint required validation)
 - All Stage 3-4 functionality regression tests
