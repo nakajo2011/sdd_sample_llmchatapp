@@ -401,7 +401,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - Form clearing after submission tests
 - Page refresh conversation reset tests
 - No persistence verification tests
-- Regression tests for Stage 1 functionality
+- Regression tests for Stage 2 functionality
 
 **User Can**: Type messages and see them echoed back instantly
 **Validation**: Working chat interface that responds to user input
@@ -456,7 +456,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - Ollama API integration tests with standard API format
 - AI response formatting tests
 - Connection failure error handling tests
-- Regression tests for Stage 1-2 functionality
+- Regression tests for Stage 2-3 functionality
 
 **User Can**: Configure Ollama endpoint and chat with AI using llama3.2:3b
 **Validation**: Real AI responses with basic endpoint configuration
@@ -512,8 +512,8 @@ Tasks will be generated to build the application incrementally, starting with th
 - Very long system prompt test (no character limit)
 - Ollama API call format tests with system prompt
 - AI behavior variation tests with different prompts
-- Stage 3 error handling regression tests (endpoint not configured)
-- All Stage 3 functionality regression tests
+- Stage 5 error handling regression tests (endpoint not configured)
+- All Stage 4 functionality regression tests
 
 **User Can**: Customize AI behavior and personality through system prompts
 **Validation**: System prompt changes affect AI responses and behavior
@@ -581,8 +581,8 @@ Tasks will be generated to build the application incrementally, starting with th
 - Ollama model availability error handling tests (standard error display)
 - Admin form validation tests (both endpoint URL and selected_model required)
 - Validation error message tests for empty endpoint URL or selected_model
-- Stage 4 error handling regression tests (endpoint required validation)
-- All Stage 3-4 functionality regression tests
+- Stage 5 error handling regression tests (endpoint required validation)
+- All Stage 4-5 functionality regression tests
 
 ### Stage 7: Persistent Chat App (2-3 hours)
 **Application**: AI chat with conversation history and HTMX interactivity
@@ -629,7 +629,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - Message history survival across application restart tests
 - Admin pagination functionality tests (navigation, page boundaries)
 - Admin auto-save functionality and feedback tests
-- Stage 5 regression tests (model selection, system prompts)
+- Stage 6 regression tests (model selection, system prompts)
 
 **User Can**: Chat with persistent history, seamless admin configuration, graceful error handling
 **Validation**: Conversations persist indefinitely with excellent user experience
