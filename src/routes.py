@@ -39,7 +39,7 @@ def setup_routes(rt):
             return ChatPageWithMessages(messages)
 
     @rt("/admin")
-    def admin_page(request: Request, endpoint_url: str = ""):
+    def admin_page(request: Request, endpoint_url: str = "", system_prompt: str = ""):
         """管理画面 - GET/POSTの両方を処理"""
         from src.components import AdminPageWithForm
         from src.database import get_db_session
@@ -48,6 +48,27 @@ def setup_routes(rt):
         if request.method == "POST":
             # フォーム送信処理
             endpoint_url = endpoint_url.strip() if endpoint_url else ""
+            # システムプロンプトはstripしない（改行やインデントを保持）
+            system_prompt = system_prompt if system_prompt else ""
+
+            # バリデーション: エンドポイントURLは必須
+            if not endpoint_url:
+                # バリデーションエラー - 既存の値を保持してエラー表示
+                return AdminPageWithForm(
+                    current_endpoint_url=endpoint_url,
+                    current_system_prompt=system_prompt,
+                    error_message="エンドポイントURLは必須です"
+                )
+
+            # バリデーション: エンドポイントURLの形式チェック
+            import re
+            url_pattern = r'^https?://.+$'
+            if not re.match(url_pattern, endpoint_url):
+                return AdminPageWithForm(
+                    current_endpoint_url=endpoint_url,
+                    current_system_prompt=system_prompt,
+                    error_message="有効なURL形式で入力してください（http://またはhttps://で始まる）"
+                )
 
             session = get_db_session()
             try:
@@ -55,25 +76,37 @@ def setup_routes(rt):
                 existing_settings = session.query(ServerSettings).first()
 
                 if existing_settings:
-                    # 更新
-                    existing_settings.endpoint_url = endpoint_url if endpoint_url else None
+                    # 更新（両方のフィールドを一緒に更新）
+                    existing_settings.endpoint_url = endpoint_url
+                    existing_settings.system_prompt = system_prompt
                     session.commit()
                 else:
-                    # 新規作成
-                    if endpoint_url:  # 空の場合は作成しない
-                        new_settings = ServerSettings(endpoint_url=endpoint_url)
-                        session.add(new_settings)
-                        session.commit()
+                    # 新規作成（両方のフィールドを一緒に保存）
+                    new_settings = ServerSettings(
+                        endpoint_url=endpoint_url,
+                        system_prompt=system_prompt
+                    )
+                    session.add(new_settings)
+                    session.commit()
 
                 # 成功メッセージ付きで管理画面を返す
                 current_settings = session.query(ServerSettings).first()
                 current_url = current_settings.endpoint_url if current_settings else ""
-                return AdminPageWithForm(current_url, success_message="設定を保存しました")
+                current_prompt = current_settings.system_prompt if current_settings else ""
+                return AdminPageWithForm(
+                    current_endpoint_url=current_url,
+                    current_system_prompt=current_prompt,
+                    success_message="設定を保存しました"
+                )
 
             except Exception as e:
                 session.rollback()
                 # エラーメッセージ付きで管理画面を返す
-                return AdminPageWithForm(endpoint_url, error_message=f"保存エラー: {str(e)}")
+                return AdminPageWithForm(
+                    current_endpoint_url=endpoint_url,
+                    current_system_prompt=system_prompt,
+                    error_message=f"保存エラー: {str(e)}"
+                )
             finally:
                 session.close()
 
@@ -83,8 +116,16 @@ def setup_routes(rt):
             try:
                 current_settings = session.query(ServerSettings).first()
                 current_url = current_settings.endpoint_url if current_settings else ""
-                return AdminPageWithForm(current_url)
+                current_prompt = current_settings.system_prompt if current_settings else ""
+                return AdminPageWithForm(
+                    current_endpoint_url=current_url,
+                    current_system_prompt=current_prompt
+                )
             except Exception as e:
-                return AdminPageWithForm("", error_message=f"設定読み込みエラー: {str(e)}")
+                return AdminPageWithForm(
+                    current_endpoint_url="",
+                    current_system_prompt="",
+                    error_message=f"設定読み込みエラー: {str(e)}"
+                )
             finally:
                 session.close()

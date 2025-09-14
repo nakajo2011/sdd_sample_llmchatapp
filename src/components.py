@@ -171,7 +171,7 @@ def AdminPageMockup():
 
     return BaseLayout("⚙️ 管理画面 - Llama Chat", content, "admin")
 
-def AdminPageWithForm(current_endpoint_url="", success_message="", error_message=""):
+def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", success_message="", error_message=""):
     """データベース統合された管理画面"""
     content = Div(
         Div(
@@ -205,6 +205,20 @@ def AdminPageWithForm(current_endpoint_url="", success_message="", error_message
                             ),
                             cls="mb-4"
                         ),
+                        # システムプロンプト設定フィールド
+                        Div(
+                            Label("システムプロンプト:", cls="block text-sm font-medium text-gray-700 mb-2"),
+                            Textarea(
+                                name="system_prompt",
+                                value=current_system_prompt if current_system_prompt else "",
+                                placeholder="AIの動作を制御するシステムプロンプトを入力してください...",
+                                rows="6",
+                                cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical",
+                                style="min-height: 120px;"
+                            ),
+                            P("空の場合はデフォルトの動作になります", cls="text-sm text-gray-500 mt-1"),
+                            cls="mb-4"
+                        ),
                         Div(
                             Button(
                                 "設定を保存",
@@ -227,7 +241,12 @@ def AdminPageWithForm(current_endpoint_url="", success_message="", error_message
                         P("エンドポイントURL:", cls="text-sm font-medium text-gray-600"),
                         P(
                             current_endpoint_url if current_endpoint_url else "未設定",
-                            cls="text-gray-900 font-mono bg-gray-50 p-2 rounded border"
+                            cls="text-gray-900 font-mono bg-gray-50 p-2 rounded border mb-3"
+                        ),
+                        P("システムプロンプト:", cls="text-sm font-medium text-gray-600"),
+                        P(
+                            current_system_prompt if current_system_prompt else "未設定（デフォルト動作）",
+                            cls="text-gray-900 bg-gray-50 p-2 rounded border whitespace-pre-wrap"
                         ),
                         cls="space-y-2"
                     ),
