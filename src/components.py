@@ -54,6 +54,10 @@ def ChatPageMockup():
                     id="messages",
                     cls="flex-1 overflow-y-auto p-4 space-y-3"
                 ),
+                # 自動スクロール用のスクリプト
+                Script(
+                    "setTimeout(() => { const el = document.getElementById('messages'); if(el) el.scrollTop = el.scrollHeight; }, 100);"
+                ),
 
                 # 入力エリア（より目立つデザイン）
                 Div(
@@ -253,6 +257,10 @@ def ChatPageWithMessages(messages):
                     ],
                     id="messages",
                     cls="flex-1 overflow-y-auto p-4 space-y-3"
+                ),
+                # 自動スクロール用のスクリプト
+                Script(
+                    "setTimeout(() => { const el = document.getElementById('messages'); if(el) el.scrollTop = el.scrollHeight; }, 100);"
                 ),
 
                 # 入力エリア（より目立つデザイン）
