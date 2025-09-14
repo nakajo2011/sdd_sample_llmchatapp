@@ -371,8 +371,6 @@ Tasks will be generated to build the application incrementally, starting with th
 - Page reload clears chat history (messages still not persisted)
 
 **Test Requirements (Stage 3)**:
-- Alembic initialization and configuration tests
-- Initial migration generation tests for ServerSettings table
 - Database setup and ServerSettings table creation tests
 - Admin endpoint configuration and database save tests
 - Settings persistence and load tests from database
