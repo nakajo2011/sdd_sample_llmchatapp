@@ -17,15 +17,15 @@ def setup_routes(rt):
 
         # POSTリクエストの場合（メッセージが送信された場合）
         if request.method == "POST":
-            from src.services import process_echo_message
+            from src.services import process_ai_message
 
             user_message = message.strip() if message else ""
 
             # セッションからメッセージ履歴を取得
             current_messages = sess.get('messages', [])
 
-            # エコー処理をサービス層に委譲
-            updated_messages = process_echo_message(user_message, current_messages)
+            # AI処理をサービス層に委譲
+            updated_messages = process_ai_message(user_message, current_messages)
 
             # セッションにメッセージを保存
             sess['messages'] = updated_messages
