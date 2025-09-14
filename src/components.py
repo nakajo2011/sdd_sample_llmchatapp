@@ -58,6 +58,28 @@ def ChatPageMockup():
                 Script(
                     "setTimeout(() => { const el = document.getElementById('messages'); if(el) el.scrollTop = el.scrollHeight; }, 100);"
                 ),
+                # フォーム送信時のローディング処理
+                Script(
+                    """
+                    function handleSubmit(form) {
+                        const submitBtn = document.getElementById('submit-btn');
+                        const loadingIndicator = document.getElementById('loading-indicator');
+                        const textarea = form.querySelector('textarea[name="message"]');
+
+                        if (textarea.value.trim() === '') {
+                            return false;
+                        }
+
+                        // ボタンを非有効化してローディング表示
+                        submitBtn.style.display = 'none';
+                        submitBtn.disabled = true;
+                        loadingIndicator.classList.remove('hidden');
+
+                        // テキストエリアを読み取り専用に
+                        textarea.readOnly = true;
+                    }
+                    """
+                ),
 
                 # 入力エリア（より目立つデザイン）
                 Div(
@@ -74,7 +96,15 @@ def ChatPageMockup():
                                 Button(
                                     "🚀 送信",
                                     type="submit",
+                                    id="submit-btn",
                                     cls="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                                ),
+                                # ローディングインジケーター（初期非表示）
+                                Div(
+                                    Div(cls="animate-spin rounded-full h-4 w-4 border-b-2 border-white"),
+                                    "送信中...",
+                                    id="loading-indicator",
+                                    cls="hidden bg-gray-500 text-white px-8 py-3 rounded-lg font-medium flex items-center gap-2"
                                 ),
                                 cls="flex justify-end mt-3"
                             ),
@@ -82,7 +112,8 @@ def ChatPageMockup():
                         ),
                         method="post",
                         action="/chat",
-                        cls="w-full"
+                        cls="w-full",
+                        onsubmit="handleSubmit(this); return true;"
                     ),
                     cls="border-t-2 border-blue-200 p-6 bg-gradient-to-b from-blue-50 to-white flex-shrink-0 shadow-lg"
                 ),
@@ -262,6 +293,28 @@ def ChatPageWithMessages(messages):
                 Script(
                     "setTimeout(() => { const el = document.getElementById('messages'); if(el) el.scrollTop = el.scrollHeight; }, 100);"
                 ),
+                # フォーム送信時のローディング処理
+                Script(
+                    """
+                    function handleSubmit(form) {
+                        const submitBtn = document.getElementById('submit-btn');
+                        const loadingIndicator = document.getElementById('loading-indicator');
+                        const textarea = form.querySelector('textarea[name="message"]');
+
+                        if (textarea.value.trim() === '') {
+                            return false;
+                        }
+
+                        // ボタンを非有効化してローディング表示
+                        submitBtn.style.display = 'none';
+                        submitBtn.disabled = true;
+                        loadingIndicator.classList.remove('hidden');
+
+                        // テキストエリアを読み取り専用に
+                        textarea.readOnly = true;
+                    }
+                    """
+                ),
 
                 # 入力エリア（より目立つデザイン）
                 Div(
@@ -278,7 +331,15 @@ def ChatPageWithMessages(messages):
                                 Button(
                                     "🚀 送信",
                                     type="submit",
+                                    id="submit-btn",
                                     cls="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                                ),
+                                # ローディングインジケーター（初期非表示）
+                                Div(
+                                    Div(cls="animate-spin rounded-full h-4 w-4 border-b-2 border-white"),
+                                    "送信中...",
+                                    id="loading-indicator",
+                                    cls="hidden bg-gray-500 text-white px-8 py-3 rounded-lg font-medium flex items-center gap-2"
                                 ),
                                 cls="flex justify-end mt-3"
                             ),
@@ -286,7 +347,8 @@ def ChatPageWithMessages(messages):
                         ),
                         method="post",
                         action="/chat",
-                        cls="w-full"
+                        cls="w-full",
+                        onsubmit="handleSubmit(this); return true;"
                     ),
                     cls="border-t-2 border-blue-200 p-6 bg-gradient-to-b from-blue-50 to-white flex-shrink-0 shadow-lg"
                 ),
