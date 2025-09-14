@@ -20,6 +20,9 @@ cd rag_sample
 # 全サービスを起動（初回は少し時間がかかります）
 docker compose up
 
+# 初回起動時のみ：データベースマイグレーション実行
+docker compose exec app alembic upgrade head
+
 # ブラウザでアクセス
 # http://localhost:8000 - チャット画面
 # http://localhost:8000/admin - 管理画面
