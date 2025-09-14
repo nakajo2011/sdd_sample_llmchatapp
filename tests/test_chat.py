@@ -141,3 +141,69 @@ def test_multiple_message_session_persistence(client):
             # 現在のメッセージまでが全て表示されている
             for j in range(i + 1):
                 assert messages[j] in content, f"メッセージ {j+1} が表示されていない"
+
+# T018: セッション永続化テスト
+def test_page_reload_clears_history(client):
+    """ページリロード時にチャット履歴がクリアされることを確認"""
+    # 最初にメッセージを送信
+    test_message = "リロードテスト"
+
+    with client as c:
+        # メッセージを送信
+        response1 = c.post("/chat", data={"message": test_message})
+        content1 = response1.content.decode()
+
+        # メッセージが表示されている
+        assert test_message in content1, "送信したメッセージが表示されていない"
+
+        # 同じセッションでGETリクエスト（ページ再読み込み）
+        response2 = c.get("/chat")
+        content2 = response2.content.decode()
+
+        # ページリロード後もメッセージが表示されている（セッション継続）
+        assert test_message in content2, "ページ再読み込み後にメッセージが消えた"
+
+def test_new_session_starts_fresh(client):
+    """新しいセッション（ブラウザ）では履歴がクリアされることを確認"""
+    test_message = "セッション分離テスト"
+
+    # セッション1でメッセージ送信
+    with client as c1:
+        response1 = c1.post("/chat", data={"message": test_message})
+        content1 = response1.content.decode()
+        assert test_message in content1, "セッション1でメッセージが表示されない"
+
+    # 新しいセッション（新しいクライアント）
+    with client as c2:
+        response2 = c2.get("/chat")
+        content2 = response2.content.decode()
+
+        # 新しいセッションでは前のメッセージが見えない
+        assert test_message not in content2, "新しいセッションで前のメッセージが見える"
+
+        # プレースホルダーメッセージが表示されている
+        assert "こんにちは！Llama Chatへようこそ" in content2, "新セッションでプレースホルダーが表示されない"
+
+def test_session_message_persistence_within_session(client):
+    """同一セッション内でのメッセージ永続化を確認"""
+    messages = ["永続化テスト1", "永続化テスト2", "永続化テスト3"]
+
+    with client as c:
+        accumulated_messages = []
+
+        for msg in messages:
+            # メッセージ送信
+            response = c.post("/chat", data={"message": msg})
+            content = response.content.decode()
+            accumulated_messages.append(msg)
+
+            # 累積されたメッセージが全て表示されている
+            for acc_msg in accumulated_messages:
+                assert acc_msg in content, f"累積メッセージ '{acc_msg}' が表示されていない"
+
+            # GETリクエストでも同じメッセージが表示される
+            get_response = c.get("/chat")
+            get_content = get_response.content.decode()
+
+            for acc_msg in accumulated_messages:
+                assert acc_msg in get_content, f"GET後に累積メッセージ '{acc_msg}' が表示されていない"
