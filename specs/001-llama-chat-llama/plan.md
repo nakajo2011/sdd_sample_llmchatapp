@@ -447,7 +447,7 @@ Tasks will be generated to build the application incrementally, starting with th
 
 **Functional Requirements (Stage 5)**:
 - **S5-FR-001**: All Stage 4 requirements must continue to work (including error handling)
-- **S5-FR-002**: Database migration to add selected_model column to existing ServerSettings table (VARCHAR type, default "llama3.2:3b")
+- **S5-FR-002**: Database migration to add selected_model column to existing ServerSettings table (VARCHAR(255) type, default "llama3.2:3b")
 - **S5-FR-003**: Admin page must add model selection dropdown below endpoint URL field, above system prompt field
 - **S5-FR-004**: Model dropdown must have exactly 2 options: "llama3.2:3b" and "qwen3:8b" (no empty option)
 - **S5-FR-005**: Admin page must always save all three fields together: endpoint URL, selected model, and system prompt
@@ -469,7 +469,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - As a user, I still see full-screen error if endpoint not configured (Stage 3 behavior)
 
 **Acceptance Criteria (Stage 5)**:
-- ServerSettings table has selected_model column (VARCHAR type, default "llama3.2:3b")
+- ServerSettings table has selected_model column (VARCHAR(255) type, default "llama3.2:3b")
 - Existing Stage 4 records have selected_model populated with "llama3.2:3b" after migration
 - Admin form has 3 fields in order: endpoint URL (required), model dropdown (required), system prompt (optional)
 - Model dropdown shows exactly 2 options with no empty/placeholder option
@@ -484,7 +484,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - Chat page still shows full-screen error if endpoint not configured (Stage 3 behavior)
 
 **Test Requirements (Stage 5)**:
-- Database migration test (selected_model VARCHAR column addition with default "llama3.2:3b")
+- Database migration test (selected_model VARCHAR(255) column addition with default "llama3.2:3b")
 - Migration test for existing records (all existing records have selected_model = "llama3.2:3b" after migration)
 - Model dropdown UI tests (exactly 2 options, no empty option)
 - All three fields saving and loading tests together
