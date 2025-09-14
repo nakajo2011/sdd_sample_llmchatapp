@@ -32,7 +32,7 @@ Simple Llama chat application built with FastHTML - a unified Python framework t
 
 ## Technical Context
 **Language/Version**: Python 3.11
-**Primary Dependencies**: FastHTML, SQLAlchemy, Alembic, httpx, HTMX (embedded)
+**Primary Dependencies**: FastHTML, SQLAlchemy, httpx, HTMX (embedded), Alembic (from Stage 3)
 **Storage**: PostgreSQL (specified in requirements)
 **Testing**: pytest with FastHTML test utilities
 **Target Platform**: Linux server (local deployment)
@@ -338,7 +338,8 @@ Tasks will be generated to build the application incrementally, starting with th
 - **S3-FR-001**: All Stage 1 navigation requirements must continue to work
 - **S3-FR-002**: Admin page must have working form to save Ollama endpoint URL
 - **S3-FR-003**: Admin page must display current saved endpoint URL when loaded
-- **S3-FR-004**: Admin settings must persist in PostgreSQL database (ServerSettings table)
+- **S3-FR-004**: Admin settings must persist in PostgreSQL database (ServerSettings table) with Alembic migration management
+- **S3-FR-004-A**: Initialize Alembic configuration and create initial migration for ServerSettings table
 - **S3-FR-005**: Chat page must check if endpoint is configured before displaying chat interface
 - **S3-FR-006**: If no endpoint configured, chat page must show full-screen error: "Please configure Ollama endpoint in admin panel" (no chat form displayed)
 - **S3-FR-007**: If endpoint configured, chat page must display normal chat interface with working form
@@ -370,6 +371,8 @@ Tasks will be generated to build the application incrementally, starting with th
 - Page reload clears chat history (messages still not persisted)
 
 **Test Requirements (Stage 3)**:
+- Alembic initialization and configuration tests
+- Initial migration generation tests for ServerSettings table
 - Database setup and ServerSettings table creation tests
 - Admin endpoint configuration and database save tests
 - Settings persistence and load tests from database
