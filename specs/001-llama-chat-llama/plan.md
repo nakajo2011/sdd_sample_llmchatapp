@@ -32,7 +32,7 @@ Simple Llama chat application built with FastHTML - a unified Python framework t
 
 ## Technical Context
 **Language/Version**: Python 3.11
-**Primary Dependencies**: FastHTML, SQLAlchemy, httpx, HTMX (embedded), Alembic (from Stage 3)
+**Primary Dependencies**: FastHTML, SQLAlchemy, httpx, HTMX (embedded), Tailwind CSS (CDN), Alembic (from Stage 3)
 **Storage**: PostgreSQL (specified in requirements)
 **Testing**: pytest with FastHTML test utilities
 **Target Platform**: Linux server (local deployment)
@@ -257,7 +257,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - **S1-FR-004**: Both pages must have navigation links to switch between `/chat` and `/admin`
 - **S1-FR-005**: Chat page must display mockup showing: message input field, send button, message history area
 - **S1-FR-006**: Admin page must display mockup showing: basic admin interface placeholder (no specific fields yet)
-- **S1-FR-007**: All pages must have consistent HTML structure and basic styling
+- **S1-FR-007**: All pages must have consistent HTML structure with Tailwind CSS classes
 
 **User Stories (Stage 1)**:
 - As a user, I can visit `/chat` and see a chat interface layout
@@ -508,14 +508,54 @@ Tasks will be generated to build the application incrementally, starting with th
 - All Stage 3-4 functionality regression tests
 
 ### Stage 6: Persistent Chat App (2-3 hours)
-**Application**: AI chat with conversation history (1000 message limit)
+**Application**: AI chat with conversation history and HTMX interactivity
 
 #### Stage 6 Complete Application Specification
-**Key Additions**: PostgreSQL database, ChatMessage model, 1000 message limit (FR-006, FR-014)
-**Critical Change**: Messages now persist across page reloads and app restarts
-**Functional Requirements**: S6-FR-001 to S6-FR-010 (Database persistence, message history display, 1000 message limit)
-**Test Requirements**: Database integration tests, message persistence tests, 1000 message limit tests, chat continuation tests
-**Acceptance Criteria**: Messages survive app restart, chat history displays max 1000 messages, admin page shows message history
+
+**Functional Requirements (Stage 6)**:
+- **S6-FR-001**: All Stage 5 requirements must continue to work (model selection, system prompt, endpoint configuration)
+- **S6-FR-002**: Database migration to add ChatMessage table with user_input (TEXT), ai_response (TEXT), created_at (TIMESTAMP)
+- **S6-FR-003**: Chat form submission must use HTMX for non-blocking async communication with loading indicator
+- **S6-FR-004**: Messages must be saved to database only after successful AI response reception
+- **S6-FR-005**: If AI returns error or database save fails, show error message and allow chat continuation without saving
+- **S6-FR-006**: Chat page must display latest 100 message pairs in standard chat format (old messages top, new messages bottom)
+- **S6-FR-007**: Messages must persist across page reloads and application restarts
+- **S6-FR-008**: Admin page must add message history section with 10 messages per page pagination (page numbers)
+- **S6-FR-009**: Admin page pagination must start from oldest messages (page 1 = oldest 10 messages)
+- **S6-FR-010**: Admin settings form must use HTMX for auto-save on input completion (no save button, visual feedback on save success)
+
+**User Stories (Stage 6)**:
+- As a user, I can send messages with visual loading feedback during AI processing
+- As a user, I can see my conversation history preserved across browser sessions
+- As a user, I can continue chatting even when errors occur (no conversation interruption)
+- As a user, I see the latest 100 message pairs in familiar chat interface format
+- As an admin, I can browse all message history with convenient pagination
+- As an admin, I can modify settings seamlessly without manual saving
+
+**Acceptance Criteria (Stage 6)**:
+- ChatMessage table exists with user_input (TEXT), ai_response (TEXT), created_at (TIMESTAMP)
+- Chat form shows loading indicator during AI request processing
+- Messages save to database only after AI response success
+- Error handling allows continued conversation without saving failed exchanges
+- Chat page displays maximum 100 message pairs ordered by timestamp (oldest first in display)
+- Page reload preserves all conversation history
+- Admin page shows paginated message history (10 per page, numbered pages, starts with oldest)
+- Admin settings auto-save on input blur/change with success feedback
+- All Stage 5 functionality (model selection, system prompts) continues working
+
+**Test Requirements (Stage 6)**:
+- ChatMessage table creation and schema validation tests
+- HTMX chat form submission with loading state tests
+- Message persistence after successful AI response tests
+- Error handling tests (AI failure, database failure, conversation continuation)
+- 100-message limit enforcement and display order tests
+- Message history survival across application restart tests
+- Admin pagination functionality tests (navigation, page boundaries)
+- Admin auto-save functionality and feedback tests
+- Stage 5 regression tests (model selection, system prompts)
+
+**User Can**: Chat with persistent history, seamless admin configuration, graceful error handling
+**Validation**: Conversations persist indefinitely with excellent user experience
 
 ### Stage 7: Database Optimization App (2 hours)
 **Application**: Database performance and query optimization
@@ -530,11 +570,11 @@ Tasks will be generated to build the application incrementally, starting with th
 **Application**: Polished production application
 
 #### Stage 8 Complete Application Specification
-**Key Additions**: HTMX integration, Tailwind CSS styling, comprehensive error handling
-**Production Features**: Async forms, auto-refresh chat, professional UI/UX
+**Key Additions**: Comprehensive error handling, performance optimization, production deployment
+**Production Features**: Enhanced error messages, performance monitoring, deployment configuration
 **Final Requirements**: All original FR-001 to FR-014 must be satisfied
-**Test Requirements**: End-to-end tests, HTMX functionality tests, UI/UX tests, complete regression tests
-**Acceptance Criteria**: Professional UI, async chat updates, comprehensive error handling, meets all original functional requirements
+**Test Requirements**: End-to-end tests, performance tests, complete regression tests
+**Acceptance Criteria**: Production-ready deployment, comprehensive error handling, meets all original functional requirements
 
 **Stage Design Principles**:
 - **Complete Applications**: Each stage produces a fully functional standalone app
@@ -561,7 +601,7 @@ Tasks will be generated to build the application incrementally, starting with th
 - **Stage 5**: Fixed Model → Model Selection (configuration expansion)
 - **Stage 6**: No Persistence → Limited Persistence (data layer with 1000 message limit)
 - **Stage 7**: Basic Queries → Optimized Queries (database performance optimization)
-- **Stage 8**: Basic UX → Production UX (polish and HTMX integration)
+- **Stage 8**: Development → Production (deployment readiness and comprehensive error handling)
 
 **Each Stage Focus**:
 - **Single Feature Addition**: Only one major capability per stage
