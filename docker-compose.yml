@@ -10,9 +10,10 @@ services:
       - /app/__pycache__
     environment:
       - DATABASE_URL=postgresql://llamachat:password123@db:5432/llamachat
-      - OLLAMA_ENDPOINT_URL=http://host.docker.internal:11434
+      - OLLAMA_ENDPOINT_URL=http://ollama:11434
     depends_on:
       - db
+      - ollama
     restart: unless-stopped
     working_dir: /app
 
@@ -28,5 +29,14 @@ services:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
 
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  ollama_data:
