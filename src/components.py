@@ -36,40 +36,41 @@ def BaseLayout(title, content, active_page="chat"):
 def ChatPageMockup():
     """Claude風のチャット画面レイアウト"""
     content = Div(
-        # メインコンテンツエリア
+        # コンテンツ幅を制限するコンテナ
         Div(
-            # チャット履歴エリア（Claude風）
+            # メインコンテンツエリア
             Div(
-                # プレースホルダーメッセージ
+                # チャット履歴エリア（Claude風）
                 Div(
+                    # プレースホルダーメッセージ
                     Div(
-                        P("👋 こんにちは！Llama Chatへようこそ。", cls="text-gray-600 mb-2"),
-                        P("メッセージを入力して会話を始めてください。", cls="text-gray-500 text-sm"),
-                        cls="text-center p-8"
+                        Div(
+                            P("👋 こんにちは！Llama Chatへようこそ。", cls="text-gray-600 mb-2"),
+                            P("メッセージを入力して会話を始めてください。", cls="text-gray-500 text-sm"),
+                            cls="text-center p-8"
+                        ),
+                        cls="bg-white rounded-lg shadow-sm border border-gray-200"
                     ),
-                    cls="bg-white rounded-lg shadow-sm border border-gray-200 mx-4"
+                    id="messages",
+                    cls="flex-1 overflow-y-auto p-4 space-y-3"
                 ),
-                id="messages",
-                cls="flex-1 overflow-y-auto p-2 space-y-3"
-            ),
 
-            # 入力エリア（Claude風）
-            Div(
+                # 入力エリア（より目立つデザイン）
                 Div(
                     Form(
                         Div(
                             Textarea(
                                 name="message",
-                                placeholder="メッセージを送信...",
+                                placeholder="メッセージを入力してください...",
                                 rows="3",
-                                cls="w-full p-4 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm",
-                                style="min-height: 80px; max-height: 200px;"
+                                cls="w-full p-4 border-2 border-blue-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-base shadow-sm",
+                                style="min-height: 100px; max-height: 200px;"
                             ),
                             Div(
                                 Button(
-                                    "送信",
+                                    "🚀 送信",
                                     type="submit",
-                                    cls="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-sm"
+                                    cls="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
                                 ),
                                 cls="flex justify-end mt-3"
                             ),
@@ -79,15 +80,14 @@ def ChatPageMockup():
                         action="/chat",
                         cls="w-full"
                     ),
-                    cls="max-w-4xl mx-auto"
+                    cls="border-t-2 border-blue-200 p-6 bg-gradient-to-b from-blue-50 to-white flex-shrink-0 shadow-lg"
                 ),
-                cls="border-t border-gray-200 p-6 bg-white flex-shrink-0"
+                cls="flex flex-col bg-white rounded-lg shadow-md",
+                style="height: calc(100vh - 140px);"  # ナビゲーション分を引いた高さ
             ),
-            cls="flex flex-col"
+            cls="max-w-5xl mx-auto p-4"
         ),
-        cls="flex flex-col",
-        style="height: calc(100vh - 120px);"  # ナビゲーション分を引いた高さ
-    )
+        cls="flex flex-col"
 
     return BaseLayout("💬 Llama Chat", content, "chat")
 
@@ -233,42 +233,43 @@ def ChatMessage(message):
 def ChatPageWithMessages(messages):
     """メッセージ履歴付きのチャット画面レイアウト"""
     content = Div(
-        # メインコンテンツエリア
+        # コンテンツ幅を制限するコンテナ
         Div(
-            # チャット履歴エリア（Claude風）
+            # メインコンテンツエリア
             Div(
-                # メッセージがない場合のプレースホルダー
-                *[ChatMessage(msg) for msg in messages] if messages else [
-                    Div(
+                # チャット履歴エリア（Claude風）
+                Div(
+                    # メッセージがない場合のプレースホルダー
+                    *[ChatMessage(msg) for msg in messages] if messages else [
                         Div(
-                            P("👋 こんにちは！Llama Chatへようこそ。", cls="text-gray-600 mb-2"),
-                            P("メッセージを入力して会話を始めてください。", cls="text-gray-500 text-sm"),
-                            cls="text-center p-8"
-                        ),
-                        cls="bg-white rounded-lg shadow-sm border border-gray-200 mx-4"
-                    )
-                ],
-                id="messages",
-                cls="flex-1 overflow-y-auto p-2 space-y-3"
-            ),
+                            Div(
+                                P("👋 こんにちは！Llama Chatへようこそ。", cls="text-gray-600 mb-2"),
+                                P("メッセージを入力して会話を始めてください。", cls="text-gray-500 text-sm"),
+                                cls="text-center p-8"
+                            ),
+                            cls="bg-white rounded-lg shadow-sm border border-gray-200"
+                        )
+                    ],
+                    id="messages",
+                    cls="flex-1 overflow-y-auto p-4 space-y-3"
+                ),
 
-            # 入力エリア（Claude風）
-            Div(
+                # 入力エリア（より目立つデザイン）
                 Div(
                     Form(
                         Div(
                             Textarea(
                                 name="message",
-                                placeholder="メッセージを送信...",
+                                placeholder="メッセージを入力してください...",
                                 rows="3",
-                                cls="w-full p-4 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm",
-                                style="min-height: 80px; max-height: 200px;"
+                                cls="w-full p-4 border-2 border-blue-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-base shadow-sm",
+                                style="min-height: 100px; max-height: 200px;"
                             ),
                             Div(
                                 Button(
-                                    "送信",
+                                    "🚀 送信",
                                     type="submit",
-                                    cls="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-sm"
+                                    cls="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
                                 ),
                                 cls="flex justify-end mt-3"
                             ),
@@ -278,14 +279,13 @@ def ChatPageWithMessages(messages):
                         action="/chat",
                         cls="w-full"
                     ),
-                    cls="max-w-4xl mx-auto"
+                    cls="border-t-2 border-blue-200 p-6 bg-gradient-to-b from-blue-50 to-white flex-shrink-0 shadow-lg"
                 ),
-                cls="border-t border-gray-200 p-6 bg-white flex-shrink-0"
+                cls="flex flex-col bg-white rounded-lg shadow-md",
+                style="height: calc(100vh - 140px);"  # ナビゲーション分を引いた高さ
             ),
-            cls="flex flex-col"
+            cls="max-w-5xl mx-auto p-4"
         ),
-        cls="flex flex-col",
-        style="height: calc(100vh - 120px);"  # ナビゲーション分を引いた高さ
-    )
+        cls="flex flex-col"
 
     return BaseLayout("💬 Llama Chat", content, "chat")
