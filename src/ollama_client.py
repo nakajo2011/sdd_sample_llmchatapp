@@ -132,11 +132,11 @@ def create_client_from_settings(settings) -> OllamaClient:
     Raises:
         ValueError: 設定が無効な場合
     """
-    if not settings or not hasattr(settings, 'endpoint_url') or not settings.endpoint_url:
+    if not settings or not getattr(settings, 'endpoint_url', None):
         raise ValueError("有効なOllamaエンドポイント設定が必要です")
 
     # システムプロンプトの処理: NULLまたはNoneの場合は空文字列に
-    system_prompt = settings.system_prompt if hasattr(settings, 'system_prompt') and settings.system_prompt else ""
+    system_prompt = getattr(settings, 'system_prompt', None) or ""
 
     return OllamaClient(
         endpoint_url=settings.endpoint_url,

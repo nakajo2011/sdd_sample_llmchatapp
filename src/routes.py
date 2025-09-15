@@ -1,6 +1,11 @@
 from fasthtml.common import *
 from starlette.responses import RedirectResponse
 from starlette.requests import Request
+import re
+from src.components import ChatPageWithMessages, AdminPageWithForm
+from src.database import get_db_session
+from src.models import ServerSettings
+from src.services import process_ai_message
 
 def setup_routes(rt):
     """ルート設定をセットアップ"""
@@ -13,11 +18,8 @@ def setup_routes(rt):
     @rt("/chat")
     def chat(request: Request, sess, message: str = ""):
         """チャット画面 - GET/POSTの両方を処理"""
-        from src.components import ChatPageWithMessages
-
         # POSTリクエストの場合（メッセージが送信された場合）
         if request.method == "POST":
-            from src.services import process_ai_message
 
             user_message = message.strip() if message else ""
 
@@ -41,9 +43,6 @@ def setup_routes(rt):
     @rt("/admin")
     def admin_page(request: Request, endpoint_url: str = "", system_prompt: str = ""):
         """管理画面 - GET/POSTの両方を処理"""
-        from src.components import AdminPageWithForm
-        from src.database import get_db_session
-        from src.models import ServerSettings
 
         if request.method == "POST":
             # フォーム送信処理
@@ -61,7 +60,6 @@ def setup_routes(rt):
                 )
 
             # バリデーション: エンドポイントURLの形式チェック
-            import re
             url_pattern = r'^https?://.+$'
             if not re.match(url_pattern, endpoint_url):
                 return AdminPageWithForm(
@@ -89,13 +87,10 @@ def setup_routes(rt):
                     session.add(new_settings)
                     session.commit()
 
-                # 成功メッセージ付きで管理画面を返す
-                current_settings = session.query(ServerSettings).first()
-                current_url = current_settings.endpoint_url if current_settings else ""
-                current_prompt = current_settings.system_prompt if current_settings else ""
+                # 成功メッセージ付きで管理画面を返す（保存した値をそのまま使用）
                 return AdminPageWithForm(
-                    current_endpoint_url=current_url,
-                    current_system_prompt=current_prompt,
+                    current_endpoint_url=endpoint_url,
+                    current_system_prompt=system_prompt,
                     success_message="設定を保存しました"
                 )
 
