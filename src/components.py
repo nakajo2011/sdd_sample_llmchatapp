@@ -171,7 +171,7 @@ def AdminPageMockup():
 
     return BaseLayout("⚙️ 管理画面 - Llama Chat", content, "admin")
 
-def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", success_message="", error_message=""):
+def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current_selected_model="llama3.2:3b", success_message="", error_message=""):
     """データベース統合された管理画面"""
     content = Div(
         Div(
@@ -203,6 +203,19 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", success
                                 cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
                                 required=False
                             ),
+                            cls="mb-4"
+                        ),
+                        # モデル選択ドロップダウン
+                        Div(
+                            Label("使用モデル:", cls="block text-sm font-medium text-gray-700 mb-2"),
+                            Select(
+                                Option("llama3.2:3b", value="llama3.2:3b", selected=(current_selected_model == "llama3.2:3b")),
+                                Option("qwen3:8b", value="qwen3:8b", selected=(current_selected_model == "qwen3:8b")),
+                                name="selected_model",
+                                cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white",
+                                required=False
+                            ),
+                            P("AIの応答に使用するモデルを選択してください", cls="text-sm text-gray-500 mt-1"),
                             cls="mb-4"
                         ),
                         # システムプロンプト設定フィールド

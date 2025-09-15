@@ -138,8 +138,11 @@ def create_client_from_settings(settings) -> OllamaClient:
     # システムプロンプトの処理: NULLまたはNoneの場合は空文字列に
     system_prompt = getattr(settings, 'system_prompt', None) or ""
 
+    # モデル選択の処理: NULLまたはNoneの場合はデフォルトモデルを使用
+    selected_model = getattr(settings, 'selected_model', None) or "llama3.2:3b"
+
     return OllamaClient(
         endpoint_url=settings.endpoint_url,
-        model="llama3.2:3b",
+        model=selected_model,
         system_prompt=system_prompt
     )

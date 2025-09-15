@@ -14,5 +14,6 @@ class ServerSettings(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     endpoint_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     system_prompt: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    selected_model: Mapped[str] = mapped_column(Text, nullable=False, default="llama3.2:3b", server_default="llama3.2:3b")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

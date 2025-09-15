@@ -41,7 +41,7 @@ def setup_routes(rt):
             return ChatPageWithMessages(messages)
 
     @rt("/admin")
-    def admin_page(request: Request, endpoint_url: str = "", system_prompt: str = ""):
+    def admin_page(request: Request, endpoint_url: str = "", system_prompt: str = "", selected_model: str = ""):
         """管理画面 - GET/POSTの両方を処理"""
 
         if request.method == "POST":
@@ -49,14 +49,16 @@ def setup_routes(rt):
             endpoint_url = endpoint_url.strip() if endpoint_url else ""
             # システムプロンプトはstripしない（改行やインデントを保持）
             system_prompt = system_prompt if system_prompt else ""
+            selected_model = selected_model.strip() if selected_model else "llama3.2:3b"
 
-            # バリデーション: エンドポイントURLは必須
-            if not endpoint_url:
+            # バリデーション: エンドポイントURLとモデル選択は必須
+            if not endpoint_url or not selected_model:
                 # バリデーションエラー - 既存の値を保持してエラー表示
                 return AdminPageWithForm(
                     current_endpoint_url=endpoint_url,
                     current_system_prompt=system_prompt,
-                    error_message="エンドポイントURLは必須です"
+                    current_selected_model=selected_model,
+                    error_message="エンドポイントURLとモデル選択は必須です"
                 )
 
             # バリデーション: エンドポイントURLの形式チェック
@@ -65,6 +67,7 @@ def setup_routes(rt):
                 return AdminPageWithForm(
                     current_endpoint_url=endpoint_url,
                     current_system_prompt=system_prompt,
+                    current_selected_model=selected_model,
                     error_message="有効なURL形式で入力してください（http://またはhttps://で始まる）"
                 )
 
@@ -74,15 +77,17 @@ def setup_routes(rt):
                 existing_settings = session.query(ServerSettings).first()
 
                 if existing_settings:
-                    # 更新（両方のフィールドを一緒に更新）
+                    # 更新（すべてのフィールドを一緒に更新）
                     existing_settings.endpoint_url = endpoint_url
                     existing_settings.system_prompt = system_prompt
+                    existing_settings.selected_model = selected_model
                     session.commit()
                 else:
-                    # 新規作成（両方のフィールドを一緒に保存）
+                    # 新規作成（すべてのフィールドを一緒に保存）
                     new_settings = ServerSettings(
                         endpoint_url=endpoint_url,
-                        system_prompt=system_prompt
+                        system_prompt=system_prompt,
+                        selected_model=selected_model
                     )
                     session.add(new_settings)
                     session.commit()
@@ -91,6 +96,7 @@ def setup_routes(rt):
                 return AdminPageWithForm(
                     current_endpoint_url=endpoint_url,
                     current_system_prompt=system_prompt,
+                    current_selected_model=selected_model,
                     success_message="設定を保存しました"
                 )
 
@@ -100,6 +106,7 @@ def setup_routes(rt):
                 return AdminPageWithForm(
                     current_endpoint_url=endpoint_url,
                     current_system_prompt=system_prompt,
+                    current_selected_model=selected_model,
                     error_message=f"保存エラー: {str(e)}"
                 )
             finally:
@@ -112,14 +119,17 @@ def setup_routes(rt):
                 current_settings = session.query(ServerSettings).first()
                 current_url = current_settings.endpoint_url if current_settings else ""
                 current_prompt = current_settings.system_prompt if current_settings else ""
+                current_model = current_settings.selected_model if current_settings else "llama3.2:3b"
                 return AdminPageWithForm(
                     current_endpoint_url=current_url,
-                    current_system_prompt=current_prompt
+                    current_system_prompt=current_prompt,
+                    current_selected_model=current_model
                 )
             except Exception as e:
                 return AdminPageWithForm(
                     current_endpoint_url="",
                     current_system_prompt="",
+                    current_selected_model="llama3.2:3b",
                     error_message=f"設定読み込みエラー: {str(e)}"
                 )
             finally:
