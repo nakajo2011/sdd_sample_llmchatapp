@@ -2,6 +2,7 @@ from fasthtml.common import *
 from starlette.responses import RedirectResponse
 from starlette.requests import Request
 import re
+from datetime import datetime
 from src.components import ChatPageWithMessages, AdminPageWithForm
 from src.database import get_db_session
 from src.models import ServerSettings
@@ -145,3 +146,66 @@ def setup_routes(rt):
                 )
             finally:
                 session.close()
+
+    @rt("/admin/auto-save")
+    def admin_auto_save(request: Request, endpoint_url: str = "", system_prompt: str = "", selected_model: str = "llama3.2:3b"):
+        """管理画面の自動保存エンドポイント（HTMX用）"""
+        try:
+            # 入力値の検証
+            if endpoint_url and not endpoint_url.startswith(("http://", "https://")):
+                return Div(
+                    P("有効なURL形式で入力してください（http://またはhttps://で始まる）", cls="text-red-700 font-medium"),
+                    cls="bg-red-50 border border-red-200 rounded-lg p-4 mb-6"
+                )
+
+            session = get_db_session()
+            try:
+                # 既存の設定を取得または新規作成
+                settings = session.query(ServerSettings).first()
+                if not settings:
+                    settings = ServerSettings(
+                        endpoint_url=endpoint_url,
+                        system_prompt=system_prompt,
+                        selected_model=selected_model
+                    )
+                    session.add(settings)
+                else:
+                    # 更新された値のみを反映
+                    if endpoint_url is not None:
+                        settings.endpoint_url = endpoint_url
+                    if system_prompt is not None:
+                        settings.system_prompt = system_prompt
+                    if selected_model:
+                        settings.selected_model = selected_model
+                    settings.updated_at = datetime.utcnow()
+
+                session.commit()
+
+                # 成功フィードバックを返す（3秒後に自動的に消える）
+                return Div(
+                    Div(
+                        P("✅ 設定が自動保存されました", cls="text-green-700 font-medium"),
+                        cls="bg-green-50 border border-green-200 rounded-lg p-4 mb-6"
+                    ),
+                    # 3秒後にフィードバックメッセージをクリア
+                    Script("""
+                        setTimeout(() => {
+                            document.getElementById('feedback-area').innerHTML = '';
+                        }, 3000);
+                    """)
+                )
+
+            except Exception as e:
+                session.rollback()
+                return Div(
+                    P(f"保存エラー: {str(e)}", cls="text-red-700 font-medium"),
+                    cls="bg-red-50 border border-red-200 rounded-lg p-4 mb-6"
+                )
+            finally:
+                session.close()
+
+        except Exception as e:
+            return Div(
+                P(f"システムエラー: {str(e)}", cls="text-red-700 font-medium"),
+                cls="bg-red-50 border border-red-200 rounded-lg p-4 mb-6"
+            )

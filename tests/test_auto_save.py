@@ -21,10 +21,11 @@ class TestAutoSave:
 
         admin_str = str(admin_page)
 
-        # HTMX自動保存の属性を確認（理想的な実装）
-        # 注意: 現在の実装はまだ通常のフォーム送信だが、将来の拡張のためのテスト
-        assert "'method': 'post'" in admin_str
-        assert "'action': '/admin'" in admin_str
+        # HTMX自動保存の属性を確認
+        # 各フィールドに hx-post, hx-trigger, hx-target が設定されていることを確認
+        assert "hx-post" in admin_str or "'hx-post'" in admin_str
+        assert "hx-trigger" in admin_str or "'hx-trigger'" in admin_str
+        assert "/admin/auto-save" in admin_str  # 自動保存用のエンドポイント
 
     def test_admin_form_provides_visual_feedback(self):
         """管理フォームが視覚的フィードバックを提供することを確認"""
@@ -53,13 +54,22 @@ class TestAutoSave:
         assert "bg-red-50" in error_str or "text-red-700" in error_str
 
     def test_admin_form_no_separate_save_button(self):
-        """管理フォームに別途保存ボタンがないことを確認（自動保存のため）"""
+        """管理フォームに手動保存ボタンがないことを確認（自動保存のため）"""
         admin_page = AdminPageWithForm()
         admin_str = str(admin_page)
 
-        # 保存ボタンは1つだけ（複数の保存ボタンがない）
-        save_button_count = admin_str.count("設定を保存")
-        assert save_button_count == 1, "保存ボタンが複数または不足しています"
+        # 自動保存のため、手動の保存ボタンは存在しない
+        assert "設定を保存" not in admin_str, "自動保存モードでは手動保存ボタンは不要です"
+        assert "'type': 'submit'" not in admin_str, "submitボタンは自動保存では不要です"
+
+    def test_admin_form_has_save_indicator(self):
+        """管理フォームに保存インジケーターが含まれることを確認"""
+        admin_page = AdminPageWithForm()
+        admin_str = str(admin_page)
+
+        # 保存状態を示すインジケーター要素が存在することを確認
+        assert "save-indicator" in admin_str or "saving-status" in admin_str
+        assert "hx-indicator" in admin_str or "'hx-indicator'" in admin_str
 
 class TestAutoSaveIntegration:
     """自動保存機能の統合テスト"""

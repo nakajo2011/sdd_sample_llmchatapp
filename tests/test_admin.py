@@ -40,10 +40,11 @@ def test_admin_page_displays_empty_form(client, clean_db):
     assert response.status_code == 200
     content = response.content.decode()
 
-    # フォーム要素が存在する
+    # フォーム要素が存在する（HTMX自動保存）
     assert 'name="endpoint_url"' in content
     assert 'type="url"' in content or 'input' in content
-    assert 'type="submit"' in content or 'button' in content
+    # 自動保存のためsubmitボタンは不要、代わりにHTMX属性を確認
+    assert 'hx-post' in content or 'hx-trigger' in content
     assert "Ollama" in content or "endpoint" in content.lower()
 
 def test_admin_page_displays_current_settings(client, clean_db):

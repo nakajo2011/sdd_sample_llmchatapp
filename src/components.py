@@ -172,11 +172,23 @@ def AdminPageMockup():
     return BaseLayout("⚙️ 管理画面 - Llama Chat", content, "admin")
 
 def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current_selected_model="llama3.2:3b", success_message="", error_message="", chat_history=None, current_page=1, total_pages=1, total_messages=0):
-    """データベース統合された管理画面"""
+    """データベース統合された管理画面（HTMX自動保存対応）"""
     content = Div(
         Div(
             H1("⚙️ 管理画面", cls="text-3xl font-bold text-gray-800 mb-8"),
 
+            # 保存インジケーター（通常は非表示）
+            Div(
+                Div(
+                    Span("保存中...", cls="text-blue-600 font-medium"),
+                    cls="flex items-center gap-2"
+                ),
+                id="save-indicator",
+                cls="htmx-indicator bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4",
+                style="display: none;"
+            ),
+
+            # フィードバックメッセージエリア（HTMXで更新される）
             Div(
                 # メッセージ表示
                 *([Div(
@@ -189,10 +201,14 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current
                     cls="bg-red-50 border border-red-200 rounded-lg p-4 mb-6"
                 )] if error_message else []),
 
-                # Ollama設定フォーム
+                id="feedback-area"
+            ),
+
+            Div(
+                # Ollama設定フォーム（自動保存）
                 Div(
                     H2("🔗 Ollamaエンドポイント設定", cls="text-xl font-semibold text-gray-700 mb-4"),
-                    Form(
+                    Div(
                         Div(
                             Label("エンドポイントURL:", cls="block text-sm font-medium text-gray-700 mb-2"),
                             Input(
@@ -201,7 +217,14 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current
                                 value=current_endpoint_url if current_endpoint_url else "",
                                 placeholder="http://localhost:11434",
                                 cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-                                required=False
+                                required=False,
+                                **{
+                                    "hx-post": "/admin/auto-save",
+                                    "hx-trigger": "change delay:500ms",
+                                    "hx-target": "#feedback-area",
+                                    "hx-indicator": "#save-indicator",
+                                    "hx-swap": "innerHTML"
+                                }
                             ),
                             cls="mb-4"
                         ),
@@ -213,7 +236,14 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current
                                 Option("qwen3:8b", value="qwen3:8b", selected=(current_selected_model == "qwen3:8b")),
                                 name="selected_model",
                                 cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white",
-                                required=False
+                                required=False,
+                                **{
+                                    "hx-post": "/admin/auto-save",
+                                    "hx-trigger": "change",
+                                    "hx-target": "#feedback-area",
+                                    "hx-indicator": "#save-indicator",
+                                    "hx-swap": "innerHTML"
+                                }
                             ),
                             P("AIの応答に使用するモデルを選択してください", cls="text-sm text-gray-500 mt-1"),
                             cls="mb-4"
@@ -227,21 +257,18 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current
                                 placeholder="AIの動作を制御するシステムプロンプトを入力してください...",
                                 rows="6",
                                 cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical",
-                                style="min-height: 120px;"
+                                style="min-height: 120px;",
+                                **{
+                                    "hx-post": "/admin/auto-save",
+                                    "hx-trigger": "change delay:500ms",
+                                    "hx-target": "#feedback-area",
+                                    "hx-indicator": "#save-indicator",
+                                    "hx-swap": "innerHTML"
+                                }
                             ),
                             P("空の場合はデフォルトの動作になります", cls="text-sm text-gray-500 mt-1"),
                             cls="mb-4"
                         ),
-                        Div(
-                            Button(
-                                "設定を保存",
-                                type="submit",
-                                cls="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-sm"
-                            ),
-                            cls="flex justify-start"
-                        ),
-                        method="post",
-                        action="/admin",
                         cls="space-y-4"
                     ),
                     cls="bg-white border border-gray-200 rounded-lg p-6 shadow-sm"
