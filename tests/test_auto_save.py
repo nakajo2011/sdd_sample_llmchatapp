@@ -132,7 +132,8 @@ class TestAutoSaveIntegration:
 
         # 部分設定でも表示されることを確認
         assert "http://partial:11434" in partial_str
-        assert "未設定（デフォルト動作）" in partial_str
+        # システムプロンプトは空でもフォームが正常に表示される
+        assert "'placeholder': 'AIの動作を制御するシステムプロンプトを入力してください...'" in partial_str
         assert "llama3.2:3b" in partial_str
 
 class TestFormValidation:

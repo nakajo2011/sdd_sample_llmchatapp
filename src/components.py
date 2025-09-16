@@ -274,25 +274,6 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current
                     cls="bg-white border border-gray-200 rounded-lg p-6 shadow-sm"
                 ),
 
-                # 現在の設定表示
-                Div(
-                    H3("📋 現在の設定", cls="text-lg font-medium text-gray-700 mb-3"),
-                    Div(
-                        P("エンドポイントURL:", cls="text-sm font-medium text-gray-600"),
-                        P(
-                            current_endpoint_url if current_endpoint_url else "未設定",
-                            cls="text-gray-900 font-mono bg-gray-50 p-2 rounded border mb-3"
-                        ),
-                        P("システムプロンプト:", cls="text-sm font-medium text-gray-600"),
-                        P(
-                            current_system_prompt if current_system_prompt else "未設定（デフォルト動作）",
-                            cls="text-gray-900 bg-gray-50 p-2 rounded border whitespace-pre-wrap"
-                        ),
-                        cls="space-y-2"
-                    ),
-                    cls="bg-gray-50 border border-gray-200 rounded-lg p-4 mt-6"
-                ),
-
                 # チャット履歴表示
                 *([Div(
                     H3("💬 チャット履歴", cls="text-lg font-medium text-gray-700 mb-3"),

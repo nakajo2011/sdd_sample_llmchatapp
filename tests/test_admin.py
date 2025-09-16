@@ -48,7 +48,7 @@ def test_admin_page_displays_empty_form(client, clean_db):
     assert "Ollama" in content or "endpoint" in content.lower()
 
 def test_admin_page_displays_current_settings(client, clean_db):
-    """管理画面が現在の設定を表示することを確認"""
+    """管理画面のフォームに現在の設定値が表示されることを確認"""
     # データベースに設定を保存
     engine = create_engine(TEST_DATABASE_URL)
     SessionLocal = sessionmaker(bind=engine)
@@ -63,7 +63,7 @@ def test_admin_page_displays_current_settings(client, clean_db):
     assert response.status_code == 200
     content = response.content.decode()
 
-    # 既存の設定が表示されている
+    # 既存の設定がフォームのvalue属性に表示されている
     assert "http://existing-ollama:11434" in content
 
 def test_admin_form_saves_new_endpoint_url(client, clean_db):
