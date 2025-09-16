@@ -5,7 +5,7 @@ import re
 from src.components import ChatPageWithMessages, AdminPageWithForm
 from src.database import get_db_session
 from src.models import ServerSettings
-from src.services import process_ai_message
+from src.services import process_ai_message, get_chat_history, get_total_chat_messages
 
 def setup_routes(rt):
     """ルート設定をセットアップ"""
@@ -23,25 +23,24 @@ def setup_routes(rt):
 
             user_message = message.strip() if message else ""
 
-            # セッションからメッセージ履歴を取得
-            current_messages = sess.get('messages', [])
+            # データベースから履歴を取得してセッションと同期
+            db_history = get_chat_history(limit=50)
 
-            # AI処理をサービス層に委譲
-            updated_messages = process_ai_message(user_message, current_messages)
+            # AI処理をサービス層に委譲（データベースに永続化される）
+            updated_messages = process_ai_message(user_message, db_history)
 
-            # セッションにメッセージを保存
-            sess['messages'] = updated_messages
-
-            return ChatPageWithMessages(updated_messages)
+            # HTMXのための新しいメッセージ部分のみを返す
+            new_messages = updated_messages[-2:] if len(updated_messages) >= 2 else updated_messages
+            return ChatPageWithMessages(new_messages, is_partial=True)
 
         # GETリクエストの場合
         else:
-            # セッションからメッセージを取得
-            messages = sess.get('messages', [])
+            # データベースから履歴を読み込み
+            messages = get_chat_history(limit=50)
             return ChatPageWithMessages(messages)
 
     @rt("/admin")
-    def admin_page(request: Request, endpoint_url: str = "", system_prompt: str = "", selected_model: str = ""):
+    def admin_page(request: Request, endpoint_url: str = "", system_prompt: str = "", selected_model: str = "", page: int = 1):
         """管理画面 - GET/POSTの両方を処理"""
 
         if request.method == "POST":
@@ -120,10 +119,22 @@ def setup_routes(rt):
                 current_url = current_settings.endpoint_url if current_settings else ""
                 current_prompt = current_settings.system_prompt if current_settings else ""
                 current_model = current_settings.selected_model if current_settings else "llama3.2:3b"
+
+                # チャット履歴のページネーション
+                MESSAGES_PER_PAGE = 20
+                offset = (page - 1) * MESSAGES_PER_PAGE
+                chat_history = get_chat_history(limit=MESSAGES_PER_PAGE, offset=offset)
+                total_messages = get_total_chat_messages()
+                total_pages = (total_messages + MESSAGES_PER_PAGE - 1) // MESSAGES_PER_PAGE
+
                 return AdminPageWithForm(
                     current_endpoint_url=current_url,
                     current_system_prompt=current_prompt,
-                    current_selected_model=current_model
+                    current_selected_model=current_model,
+                    chat_history=chat_history,
+                    current_page=page,
+                    total_pages=total_pages,
+                    total_messages=total_messages
                 )
             except Exception as e:
                 return AdminPageWithForm(
