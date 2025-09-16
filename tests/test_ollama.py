@@ -180,6 +180,7 @@ class TestOllamaIntegration:
         # モック設定
         mock_settings = Mock()
         mock_settings.endpoint_url = "http://test:11434"
+        mock_settings.selected_model = "llama3.2:3b"
 
         client = create_client_from_settings(mock_settings)
         assert client.endpoint_url == "http://test:11434"
