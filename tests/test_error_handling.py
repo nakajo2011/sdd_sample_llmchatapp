@@ -135,13 +135,16 @@ class TestErrorHandling:
                 with patch('src.services.create_client_from_settings') as mock_create_client:
                     from src.ollama_client import OllamaAPIError
                     mock_client = Mock()
-                    mock_event_loop = Mock()
-                    mock_event_loop.run_until_complete.side_effect = OllamaAPIError("Model not found")
 
-                    mock_create_client.return_value = mock_client
+                    with patch('asyncio.new_event_loop') as mock_new_event_loop:
+                        with patch('asyncio.set_event_loop'):
+                            mock_loop = Mock()
+                            mock_loop.run_until_complete.side_effect = OllamaAPIError("Model not found")
+                            mock_loop.close = Mock()
+                            mock_new_event_loop.return_value = mock_loop
+                            mock_create_client.return_value = mock_client
 
-                    with patch('asyncio.new_event_loop', return_value=mock_event_loop):
-                        result = process_ai_message("Test API error", [])
+                            result = process_ai_message("Test API error", [])
 
                 # APIエラーメッセージが返されることを確認
                 assert len(result) == 2
@@ -192,13 +195,16 @@ class TestErrorRecovery:
                 # （ただし、実際のOllamaがないのでモックが必要）
                 with patch('src.services.create_client_from_settings') as mock_create_client:
                     mock_client = Mock()
-                    mock_event_loop = Mock()
-                    mock_event_loop.run_until_complete.return_value = "Fixed response"
 
-                    mock_create_client.return_value = mock_client
+                    with patch('asyncio.new_event_loop') as mock_new_event_loop:
+                        with patch('asyncio.set_event_loop'):
+                            mock_loop = Mock()
+                            mock_loop.run_until_complete.return_value = "Fixed response"
+                            mock_loop.close = Mock()
+                            mock_new_event_loop.return_value = mock_loop
+                            mock_create_client.return_value = mock_client
 
-                    with patch('asyncio.new_event_loop', return_value=mock_event_loop):
-                        result2 = process_ai_message("Second message", [])
+                            result2 = process_ai_message("Second message", [])
 
                 # 修正後は正常な応答
                 assert result2[1]["content"] == "Fixed response"

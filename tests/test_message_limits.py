@@ -23,12 +23,16 @@ class TestMessageLimits:
                 session.commit()
 
                 # 大量のテストメッセージを作成（例：120件）
+                import time
                 for i in range(120):
                     message = ChatMessage(
                         user_input=f"User message {i+1}",
                         ai_response=f"AI response {i+1}"
                     )
                     session.add(message)
+                    if i % 10 == 9:  # 10件ごとにcommitして時間差を作る
+                        session.commit()
+                        time.sleep(0.01)
 
                 session.commit()
 
@@ -44,14 +48,23 @@ class TestMessageLimits:
                 assert "User message 120" in history[-2]["content"]  # 最後から2番目（ユーザー）
                 assert "AI response 120" in history[-1]["content"]   # 最後（AI）
 
-                # 古いメッセージが含まれていないことを確認
-                assert "User message 1" not in str(history), "古いメッセージが含まれています"
+                # 制限により古いメッセージが含まれていないことを確認
+                # 50件制限なので、User message 1-70は含まれない
+                history_str = str(history)
+                assert "User message 70" not in history_str, "制限を超えた古いメッセージが含まれています"
+
+                # 制限内の最古メッセージは含まれることを確認
+                assert "User message 71" in history_str, "制限内の最古メッセージが含まれていません"
 
                 # クリーンアップ
                 session.execute(text("DELETE FROM chat_messages"))
                 session.commit()
 
         except Exception as e:
+            print(f"Debug - test_chat_loads_limited_messages error: {e}")
+            print(f"Debug - error type: {type(e)}")
+            import traceback
+            traceback.print_exc()
             pytest.skip(f"データベーステストエラー: {e}")
 
     def test_message_chronological_order(self):

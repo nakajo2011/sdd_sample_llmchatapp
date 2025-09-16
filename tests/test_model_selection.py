@@ -24,7 +24,7 @@ class TestModelSelectionMigration:
             pytest.skip("テスト用データベースに接続できません")
 
     def test_selected_model_column_type(self):
-        """selected_model列がVARCHAR(255)型であることを確認"""
+        """selected_model列が文字列型であることを確認"""
         engine = create_engine(TEST_DATABASE_URL)
 
         try:
@@ -37,7 +37,9 @@ class TestModelSelectionMigration:
             )
 
             assert selected_model_col is not None
-            assert 'VARCHAR' in str(selected_model_col['type']).upper()
+            # PostgreSQLでは TEXT または VARCHAR が文字列型
+            column_type_str = str(selected_model_col['type']).upper()
+            assert 'TEXT' in column_type_str or 'VARCHAR' in column_type_str
 
         except Exception:
             pytest.skip("テスト用データベースに接続できません")

@@ -32,25 +32,20 @@ class TestMessagePersistence:
                 session.add(settings)
                 session.commit()
 
-                # OllamaクライアントをモックしてAI応答をシミュレート
+                # OllamaクライアントをモックしてAI応答をシミュレレート
                 with patch('src.services.create_client_from_settings') as mock_create_client:
                     mock_client = Mock()
-                    mock_client.chat = Mock()
 
-                    # コルーチンとして動作するようにセットアップ
-                    async def mock_chat_response(message):
-                        return f"AI response to: {message}"
+                    # asyncio.new_event_loop と run_until_complete を正しくモック
+                    with patch('asyncio.new_event_loop') as mock_new_event_loop:
+                        with patch('asyncio.set_event_loop') as mock_set_event_loop:
+                            mock_loop = Mock()
+                            mock_loop.run_until_complete.return_value = "AI response to: test message"
+                            mock_loop.close = Mock()
+                            mock_new_event_loop.return_value = mock_loop
+                            mock_create_client.return_value = mock_client
 
-                    mock_client.chat.return_value = mock_chat_response("test message")
-                    mock_create_client.return_value = mock_client
-
-                    # メッセージ処理を実行
-                    with patch('asyncio.new_event_loop') as mock_loop:
-                        mock_event_loop = Mock()
-                        mock_event_loop.run_until_complete.return_value = "AI response to: test message"
-                        mock_loop.return_value = mock_event_loop
-
-                        result = process_ai_message("test message", [])
+                            result = process_ai_message("test message", [])
 
                 # データベースに保存されたことを確認
                 saved_messages = session.query(ChatMessage).all()
@@ -180,22 +175,25 @@ class TestChatHistory:
                 session.commit()
 
                 # 複数のテスト用メッセージを追加
+                import time
                 for i in range(5):
                     message = ChatMessage(
                         user_input=f"Question {i+1}",
                         ai_response=f"Answer {i+1}"
                     )
                     session.add(message)
-
-                session.commit()
+                    session.commit()  # 各メッセージを個別にcommitして時間差を作る
+                    time.sleep(0.01)
 
                 # 最新2件のみ取得
                 history = get_chat_history(limit=2)
 
                 # 最新2件のチャット（4つのメッセージ）が返ることを確認
                 assert len(history) == 4
-                assert history[0]["content"] == "Question 4"  # 最新から2番目
-                assert history[2]["content"] == "Question 5"  # 最新
+                assert history[0]["content"] == "Question 4"  # 4番目（最新から2番目）
+                assert history[1]["content"] == "Answer 4"    # 4番目のAI応答
+                assert history[2]["content"] == "Question 5"  # 5番目（最新）
+                assert history[3]["content"] == "Answer 5"    # 5番目のAI応答
 
                 # クリーンアップ
                 session.execute(text("DELETE FROM chat_messages"))

@@ -72,35 +72,31 @@ class TestChatMessageMigration:
 
     def test_chat_messages_created_at_default(self):
         """created_atカラムにデフォルト値（現在時刻）が設定されることを確認"""
+        from src.models import ChatMessage
         engine = create_engine(TEST_DATABASE_URL)
         SessionLocal = sessionmaker(bind=engine)
 
         try:
             with SessionLocal() as session:
-                # テストデータを挿入（created_atを指定しない）
-                result = session.execute(
-                    text("""
-                        INSERT INTO chat_messages (user_input, ai_response)
-                        VALUES (:user_input, :ai_response)
-                        RETURNING id, created_at
-                    """),
-                    {
-                        "user_input": "Test user message",
-                        "ai_response": "Test AI response"
-                    }
+                # SQLAlchemyモデルを使ってテストデータを挿入
+                message = ChatMessage(
+                    user_input="Test user message",
+                    ai_response="Test AI response"
                 )
+                session.add(message)
+                session.commit()
+                session.refresh(message)
 
-                row = result.fetchone()
-                assert row is not None
-                assert row.created_at is not None
+                # created_atが自動設定されることを確認
+                assert message.created_at is not None
 
                 # 現在時刻に近いことを確認（1分以内）
                 now = datetime.utcnow()
-                time_diff = abs((now - row.created_at).total_seconds())
+                time_diff = abs((now - message.created_at).total_seconds())
                 assert time_diff < 60, "created_atが現在時刻と大きく異なります"
 
                 # クリーンアップ
-                session.execute(text("DELETE FROM chat_messages WHERE id = :id"), {"id": row.id})
+                session.delete(message)
                 session.commit()
 
         except Exception as e:

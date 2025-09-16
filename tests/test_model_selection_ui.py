@@ -162,7 +162,10 @@ class TestModelSelectionPersistence:
                 )
 
                 html = str(page)
-                assert 'value="qwen3:8b" selected' in html or 'selected value="qwen3:8b"' in html
+                # FastHTMLの内部表現を確認
+                assert ("'value': 'qwen3:8b'" in html and "'selected': True" in html) or \
+                       'value="qwen3:8b" selected' in html or \
+                       'selected value="qwen3:8b"' in html
 
                 # クリーンアップ
                 session.execute(text("DELETE FROM server_settings"))

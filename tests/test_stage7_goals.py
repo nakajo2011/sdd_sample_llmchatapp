@@ -36,14 +36,17 @@ class TestStage7Goals:
                 # チャットメッセージ処理をモック
                 with patch('src.services.create_client_from_settings') as mock_create_client:
                     mock_client = Mock()
-                    mock_event_loop = Mock()
-                    mock_event_loop.run_until_complete.return_value = "Mock AI response"
 
-                    mock_create_client.return_value = mock_client
+                    with patch('asyncio.new_event_loop') as mock_new_event_loop:
+                        with patch('asyncio.set_event_loop'):
+                            mock_loop = Mock()
+                            mock_loop.run_until_complete.return_value = "Mock AI response"
+                            mock_loop.close = Mock()
+                            mock_new_event_loop.return_value = mock_loop
+                            mock_create_client.return_value = mock_client
 
-                    with patch('asyncio.new_event_loop', return_value=mock_event_loop):
-                        # メッセージ処理を実行
-                        result = process_ai_message("Test user message", [])
+                            # メッセージ処理を実行
+                            result = process_ai_message("Test user message", [])
 
                 # データベースに永続化されていることを確認
                 saved_messages = session.query(ChatMessage).all()
@@ -194,18 +197,21 @@ class TestStage7Goals:
                 # 複数回のチャット処理
                 with patch('src.services.create_client_from_settings') as mock_create_client:
                     mock_client = Mock()
-                    mock_event_loop = Mock()
 
-                    mock_create_client.return_value = mock_client
+                    with patch('asyncio.new_event_loop') as mock_new_event_loop:
+                        with patch('asyncio.set_event_loop'):
+                            mock_loop = Mock()
+                            mock_loop.close = Mock()
+                            mock_new_event_loop.return_value = mock_loop
+                            mock_create_client.return_value = mock_client
 
-                    with patch('asyncio.new_event_loop', return_value=mock_event_loop):
-                        # 1回目のチャット
-                        mock_event_loop.run_until_complete.return_value = "First AI response"
-                        result1 = process_ai_message("First message", [])
+                            # 1回目のチャット
+                            mock_loop.run_until_complete.return_value = "First AI response"
+                            result1 = process_ai_message("First message", [])
 
-                        # 2回目のチャット
-                        mock_event_loop.run_until_complete.return_value = "Second AI response"
-                        result2 = process_ai_message("Second message", [])
+                            # 2回目のチャット
+                            mock_loop.run_until_complete.return_value = "Second AI response"
+                            result2 = process_ai_message("Second message", [])
 
                 # データベースに両方のメッセージが保存されていることを確認
                 all_messages = session.query(ChatMessage).order_by(ChatMessage.created_at.asc()).all()
