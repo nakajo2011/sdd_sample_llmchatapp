@@ -148,10 +148,13 @@ def setup_routes(rt):
                 session.close()
 
     @rt("/admin/auto-save")
-    def admin_auto_save(request: Request, endpoint_url: str = "", system_prompt: str = "", selected_model: str = "llama3.2:3b"):
+    def admin_auto_save(request: Request, endpoint_url: str = None, system_prompt: str = None, selected_model: str = None):
         """管理画面の自動保存エンドポイント（HTMX用）"""
         try:
-            # 入力値の検証
+            # デバッグ: 受信した値をログ出力
+            print(f"DEBUG auto-save received: endpoint_url={endpoint_url}, system_prompt={system_prompt}, selected_model={selected_model}")
+
+            # 入力値の検証（URLが提供された場合のみ検証）
             if endpoint_url and not endpoint_url.startswith(("http://", "https://")):
                 return Div(
                     P("有効なURL形式で入力してください（http://またはhttps://で始まる）", cls="text-red-700 font-medium"),
@@ -163,19 +166,20 @@ def setup_routes(rt):
                 # 既存の設定を取得または新規作成
                 settings = session.query(ServerSettings).first()
                 if not settings:
+                    # 新規作成時は受信した値のみセット（空でない場合のみ）
                     settings = ServerSettings(
-                        endpoint_url=endpoint_url,
-                        system_prompt=system_prompt,
-                        selected_model=selected_model
+                        endpoint_url=endpoint_url if endpoint_url and endpoint_url.strip() else "",
+                        system_prompt=system_prompt if system_prompt is not None else "",
+                        selected_model=selected_model if selected_model and selected_model.strip() else "llama3.2:3b"
                     )
                     session.add(settings)
                 else:
-                    # 更新された値のみを反映
-                    if endpoint_url is not None:
+                    # 更新された値のみを反映（None や空文字列でない場合のみ更新）
+                    if endpoint_url is not None and endpoint_url.strip():
                         settings.endpoint_url = endpoint_url
                     if system_prompt is not None:
                         settings.system_prompt = system_prompt
-                    if selected_model:
+                    if selected_model is not None and selected_model.strip():
                         settings.selected_model = selected_model
                     settings.updated_at = datetime.utcnow()
 

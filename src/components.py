@@ -208,23 +208,17 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current
                 # Ollama設定フォーム（自動保存）
                 Div(
                     H2("🔗 Ollamaエンドポイント設定", cls="text-xl font-semibold text-gray-700 mb-4"),
-                    Div(
+                    Form(
                         Div(
                             Label("エンドポイントURL:", cls="block text-sm font-medium text-gray-700 mb-2"),
                             Input(
                                 type="url",
                                 name="endpoint_url",
+                                id="endpoint_url",
                                 value=current_endpoint_url if current_endpoint_url else "",
                                 placeholder="http://localhost:11434",
                                 cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-                                required=False,
-                                **{
-                                    "hx-post": "/admin/auto-save",
-                                    "hx-trigger": "change delay:500ms",
-                                    "hx-target": "#feedback-area",
-                                    "hx-indicator": "#save-indicator",
-                                    "hx-swap": "innerHTML"
-                                }
+                                required=False
                             ),
                             cls="mb-4"
                         ),
@@ -235,15 +229,9 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current
                                 Option("llama3.2:3b", value="llama3.2:3b", selected=(current_selected_model == "llama3.2:3b")),
                                 Option("qwen3:8b", value="qwen3:8b", selected=(current_selected_model == "qwen3:8b")),
                                 name="selected_model",
+                                id="selected_model",
                                 cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white",
-                                required=False,
-                                **{
-                                    "hx-post": "/admin/auto-save",
-                                    "hx-trigger": "change",
-                                    "hx-target": "#feedback-area",
-                                    "hx-indicator": "#save-indicator",
-                                    "hx-swap": "innerHTML"
-                                }
+                                required=False
                             ),
                             P("AIの応答に使用するモデルを選択してください", cls="text-sm text-gray-500 mt-1"),
                             cls="mb-4"
@@ -252,24 +240,27 @@ def AdminPageWithForm(current_endpoint_url="", current_system_prompt="", current
                         Div(
                             Label("システムプロンプト:", cls="block text-sm font-medium text-gray-700 mb-2"),
                             Textarea(
+                                current_system_prompt if current_system_prompt else "",
                                 name="system_prompt",
-                                value=current_system_prompt if current_system_prompt else "",
+                                id="system_prompt",
                                 placeholder="AIの動作を制御するシステムプロンプトを入力してください...",
                                 rows="6",
                                 cls="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical",
-                                style="min-height: 120px;",
-                                **{
-                                    "hx-post": "/admin/auto-save",
-                                    "hx-trigger": "change delay:500ms",
-                                    "hx-target": "#feedback-area",
-                                    "hx-indicator": "#save-indicator",
-                                    "hx-swap": "innerHTML"
-                                }
+                                style="min-height: 120px;"
                             ),
                             P("空の場合はデフォルトの動作になります", cls="text-sm text-gray-500 mt-1"),
                             cls="mb-4"
                         ),
-                        cls="space-y-4"
+                        id="admin-form",
+                        cls="space-y-4",
+                        **{
+                            "hx-post": "/admin/auto-save",
+                            "hx-trigger": "change delay:500ms from:input, change from:select, change delay:500ms from:textarea",
+                            "hx-target": "#feedback-area",
+                            "hx-indicator": "#save-indicator",
+                            "hx-swap": "innerHTML",
+                            "hx-include": "#admin-form input, #admin-form select, #admin-form textarea"
+                        }
                     ),
                     cls="bg-white border border-gray-200 rounded-lg p-6 shadow-sm"
                 ),
